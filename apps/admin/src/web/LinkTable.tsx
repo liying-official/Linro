@@ -17,6 +17,7 @@ interface Props {
   canWrite: boolean;
   canManage: (row: LinkRow, scope?: string) => boolean;
   onSelect: (ids: string[]) => void;
+  onClearFilters?: () => void;
   onEdit: (row: LinkRow) => void;
   onDelete: (row: LinkRow) => void;
   onCopy: (shortURL: string) => void;
@@ -33,6 +34,7 @@ export function LinkTable({
   canWrite,
   canManage,
   onSelect,
+  onClearFilters,
   onEdit,
   onDelete,
   onCopy,
@@ -41,6 +43,18 @@ export function LinkTable({
 }: Props) {
   const writable = rows.filter((link) => canManage(link));
   const ui = UI[locale];
+  if (!rows.length && onClearFilters)
+    return (
+      <Empty
+        title={ui.links.noMatches}
+        detail={ui.links.noMatchesDetail}
+        action={
+          <button type="button" onClick={onClearFilters}>
+            {ui.links.clearFilters}
+          </button>
+        }
+      />
+    );
   if (!rows.length)
     return (
       <Empty
@@ -56,7 +70,7 @@ export function LinkTable({
       />
     );
   return (
-    <div className="table-scroll">
+    <div className="table-scroll link-list">
       <table className="links-table">
         <thead>
           <tr>
@@ -75,7 +89,7 @@ export function LinkTable({
                 />
               </th>
             )}
-            <th>{ui.links.shortLinkTarget}</th>
+            <th className="link-heading">{ui.links.shortLinkTarget}</th>
             <th>{ui.links.redirectType}</th>
             <th>{ui.common.status}</th>
             {!compact && <th>{ui.links.createdAt}</th>}
@@ -109,7 +123,7 @@ export function LinkTable({
                     />
                   </td>
                 )}
-                <td>
+                <td className="link-identity">
                   <div className="link-primary">
                     <span className="link-cell-icon">
                       <Icon name="link" size={16} />
@@ -128,7 +142,7 @@ export function LinkTable({
                     {link.response_mode === 'text' ? responseLabels[locale].text : link.target_url}
                   </div>
                 </td>
-                <td>
+                <td className="link-kind">
                   <span className="code-badge">
                     {link.response_mode === 'text' ? 200 : link.redirect_code}
                   </span>
@@ -140,7 +154,7 @@ export function LinkTable({
                         : ui.links.temporary}
                   </small>
                 </td>
-                <td>
+                <td className="link-status">
                   <span
                     className={
                       'badge ' +
@@ -173,8 +187,15 @@ export function LinkTable({
                     )}
                   </div>
                 </td>
-                {!compact && <td className="date-cell">{stamp(link.created_at, locale)}</td>}
-                <td>
+                {!compact && (
+                  <td className="date-cell">
+                    <span className="link-date-label" aria-hidden="true">
+                      {ui.links.createdAt} ·{' '}
+                    </span>
+                    {stamp(link.created_at, locale)}
+                  </td>
+                )}
+                <td className="link-actions">
                   <div className="row-actions">
                     {onStats && (
                       <button
@@ -197,6 +218,7 @@ export function LinkTable({
                     {canManage(link) && (
                       <button
                         className="text-button"
+                        aria-label={`${ui.common.edit} ${link.hostname}/${link.slug}`}
                         disabled={pending}
                         onClick={() => onEdit(link)}
                       >
@@ -206,6 +228,7 @@ export function LinkTable({
                     {!compact && canManage(link, 'links:delete') && (
                       <button
                         className="text-button danger-text"
+                        aria-label={`${ui.common.delete} ${link.hostname}/${link.slug}`}
                         disabled={pending}
                         onClick={() => {
                           if (window.confirm(ui.links.deleteConfirm(link.slug))) onDelete(link);

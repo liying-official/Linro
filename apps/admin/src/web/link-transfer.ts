@@ -75,11 +75,24 @@ export function planImport(
       result.block_vpn =
         blockVPN === true || blockVPN === 1 || blockVPN === '1' || blockVPN === 'true';
     }
+    const flag = row.password_protected;
+    const protection = typeof flag === 'string' ? flag.trim().toLowerCase() : flag;
     const protectedExport =
-      row.password_protected === true ||
-      row.password_protected === 1 ||
-      row.password_protected === '1' ||
-      row.password_protected === 'true';
+      protection === true || protection === 1 || protection === '1' || protection === 'true';
+    if (
+      flag !== undefined &&
+      flag !== '' &&
+      !protectedExport &&
+      protection !== false &&
+      protection !== 0 &&
+      protection !== '0' &&
+      protection !== 'false'
+    )
+      throw new Error(
+        locale === 'zh-CN'
+          ? `第 ${index + 1} 条的 password_protected 值无效。`
+          : `Row ${index + 1} has an invalid password_protected value.`,
+      );
     if (protectedExport && !row.password)
       throw new Error(
         locale === 'zh-CN'

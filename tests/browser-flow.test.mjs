@@ -15,15 +15,15 @@ for(const kv of [false,true])for(const mode of ['redirect','text']){
   assert.equal(r.status,mode==='text'?200:301);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
   if(mode==='text'){assert.equal(await r.text(),fields.text_content);assert.equal(r.headers.get('location'),null);}
   else assert.equal(r.headers.get('location'),'https://example.org/docs');
-  assert.equal(count(f),1);assert.equal(f.events.length,1);assert.deepEqual(f.events[0].blobs.slice(8),['Asia/Tokyo','match','success']);
-  assert.deepEqual(f.events[0].doubles,[1,mode==='text'?200:301,0,0,0,0,0]);
+  assert.equal(count(f),1);assert.equal(f.events.length,1);assert.deepEqual(f.events[0].blobs.slice(8,11),['Asia/Tokyo','match','success']);
+  assert.deepEqual(f.events[0].doubles,[1,mode==='text'?200:301,0,0,0,0,0,0,0,0]);
   if(kv)for(const raw of f.kv.map.values())assert.doesNotMatch(raw,/browserTimezone|BROWSER_CHECK_SECRET|password_hash|secret plain text|block_vpn/);
  });
  test(`${kv?'KV':'D1'} ${mode}: mismatch blocks before target, text and quota`,async t=>{
   const f=await fixture(t,{...fields,block_vpn:true},{kv});const c=await challenge(f);
   const r=await submit(f,c.token,'Europe/London');assert.equal(r.status,403);assert.equal(r.headers.get('location'),null);assert.equal(r.headers.get('set-cookie'),null);
   assert.doesNotMatch(await r.text(),/example.org|secret plain text/);assert.equal(count(f),0);assert.equal(f.events.length,1);
-  assert.deepEqual(f.events[0].doubles,[0,403,1,1,0,0,0]);
+  assert.deepEqual(f.events[0].doubles,[0,403,1,1,0,0,0,0,0,0]);
  });
  test(`${kv?'KV':'D1'} ${mode}: 40 final requests contend for 7 slots`,async t=>{
   const f=await fixture(t,{...fields,block_vpn:true,max_redirects:7},{kv});const c=await challenge(f);const p=await submit(f,c.token);
@@ -33,22 +33,22 @@ for(const kv of [false,true])for(const mode of ['redirect','text']){
 }
 test('without blocking a timezone mismatch succeeds and is recorded as suspected, not blocked',async t=>{
  const f=await fixture(t);const out=await complete(f,'Europe/London',{path:'/docs?utm_source=test&_Linro_lang=en',headers:{referer:'https://initial.example/path?secret=1'}});
- assert.equal(out.response.status,301);assert.deepEqual(f.events[0].doubles,[1,301,1,0,0,0,0]);
+ assert.equal(out.response.status,301);assert.deepEqual(f.events[0].doubles,[1,301,1,0,0,0,0,0,0,0]);
  assert.equal(f.events[0].blobs[5],'Asia/Tokyo');assert.equal(f.events[0].blobs[8],'Europe/London');assert.equal(f.events[0].blobs[3],'initial.example');
  assert.doesNotMatch(out.response.headers.get('location'),/_Linro_check|_Linro_lang/);
 });
 for(const blocked of [false,true])for(const cf of [defaultCF,{country:'JP',asn:defaultCF.asn,clientTcpRtt:12},null])
  test(`unknown JS/IP timezone with block=${blocked} CF=${JSON.stringify(cf)}`,async t=>{
   const f=await fixture(t,{block_vpn:blocked});
-  if(blocked && !cf){const r=await send(f,'/docs',{cf});assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].blobs.slice(9),['asn_unavailable','unknown_blocked']);assert.equal(f.events[0].doubles[4],0);return;}
+  if(blocked && !cf){const r=await send(f,'/docs',{cf});assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].blobs.slice(9,11),['asn_unavailable','unknown_blocked']);assert.equal(f.events[0].doubles[4],0);return;}
   const c=await challenge(f,'/docs',{cf});const r=await submit(f,c.token,'','/__Linro_browser/docs',{cf});
-  if(blocked){assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].doubles,[0,403,0,0,1,0,0]);}
-  else {assert.equal(r.status,303);const result=await send(f,r.headers.get('location'),{cf,headers:{cookie:r.headers.get('set-cookie').split(';')[0]}});assert.equal(result.status,301);assert.equal(f.events[0].blobs[8],'none');assert.deepEqual(f.events[0].doubles,[1,301,0,0,0,1,0]);}
+  if(blocked){assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].doubles,[0,403,0,0,1,0,0,0,0,0]);}
+  else {assert.equal(r.status,303);const result=await send(f,r.headers.get('location'),{cf,headers:{cookie:r.headers.get('set-cookie').split(';')[0]}});assert.equal(result.status,301);assert.equal(f.events[0].blobs[8],'none');assert.deepEqual(f.events[0].doubles,[1,301,0,0,0,1,0,0,0,0]);}
  });
 for(const blocked of [false,true])test(`Cloudflare T1 directly suspected with block=${blocked}`,async t=>{
  const f=await fixture(t,{block_vpn:blocked});const cf={country:'T1',timezone:'Asia/Tokyo'};
- if(blocked){const r=await send(f,'/docs',{cf});assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].doubles,[0,403,1,1,0,0,1]);}
- else {const r=await complete(f,'Asia/Tokyo',{cf});assert.equal(r.response.status,301);assert.deepEqual(f.events[0].doubles,[1,301,1,0,0,0,1]);}
+ if(blocked){const r=await send(f,'/docs',{cf});assert.equal(r.status,403);assert.equal(count(f),0);assert.deepEqual(f.events[0].doubles,[0,403,1,1,0,0,1,0,0,0]);}
+ else {const r=await complete(f,'Asia/Tokyo',{cf});assert.equal(r.response.status,301);assert.deepEqual(f.events[0].doubles,[1,301,1,0,0,0,1,0,0,0]);}
 });
 for (const env of [{ ANALYTICS_ENABLED:'false' }, { ANALYTICS:undefined }]) test('global timezone collection needs an enabled writer '+Object.keys(env)[0], async t=>{
  const f=await fixture(t,{max_redirects:null},{kv:true,env:{...env,BROWSER_CHECK_SECRET:undefined}});

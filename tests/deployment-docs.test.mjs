@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
 import { documentationFiles, headingSlug } from '../scripts/build-docs.mjs';
 import { configs, validateConfig } from '../scripts/config-lib.mjs';
+import { routes } from '../.build/apps/admin/src/worker/api.js';
 import { SQLiteD1, setup, call, createLink, visit } from './harness.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -14,6 +15,40 @@ const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 const blocks = [...readme.matchAll(/```([^\n]*)\n([\s\S]*?)```/g)];
 const commands = blocks.filter(m => /^(?:bash|powershell)$/.test(m[1])).map(m => m[2]).join('\n');
 // These tests inspect documented commands without contacting Cloudflare.
+
+test('both API references enumerate each current method and route exactly once', async () => {
+  for (const file of ['docs/API.md', 'docs/API.en-US.md']) {
+    const text = await readFile(join(ROOT, file), 'utf8');
+    const headings = [...text.matchAll(/^### (?:3\.(\d+) )?(GET|POST|PATCH|DELETE) (\/[a-z/{}_-]+)/gm)];
+    assert.equal(headings.length, routes.length, file);
+    assert.ok(text.includes('**' + routes.length + (file.endsWith('en-US.md') ? ' admin method/path' : ' 个管理方法')), file);
+    const seen = new Set();
+    for (const [index, [, number, method, path]] of headings.entries()) {
+      if (file.endsWith('en-US.md')) assert.equal(Number(number), index + 1, file);
+      const sample = path.replace('{id}', '11111111-1111-4111-8111-111111111111');
+      const route = routes.find(r => r.method === method && r.pattern.test(sample));
+      assert.ok(route, file + ' ' + method + ' ' + path);
+      assert.ok(!seen.has(route.name), file + ' repeated ' + route.name);
+      seen.add(route.name);
+    }
+  }
+});
+
+test('release summaries and browser license coverage match the lockfile', async () => {
+  const lock = JSON.parse(await readFile(join(ROOT, 'package-lock.json'), 'utf8'));
+  const notices = await readFile(join(ROOT, 'apps/admin/public/UI-Notices.txt'), 'utf8');
+  for (const name of Object.keys(pkg.dependencies)) {
+    const entry = lock.packages['node_modules/' + name];
+    assert.ok(notices.includes(name + '@' + entry.version + ' | ' + entry.license + ' | '), name);
+  }
+  const rendered = [...notices.matchAll(/^([^|\n]+@\d[^|\n]*) \| ([^|\n]+) \| (both|Admin|demo)$/gm)];
+  for (const suffix of ['', '.en-US']) {
+    const guide = await readFile(join(ROOT, 'docs/LICENSING' + suffix + '.md'), 'utf8');
+    const summary = await readFile(join(ROOT, 'docs/CHANGELOG' + suffix + '.md'), 'utf8');
+    assert.ok(guide.includes(String(rendered.length) + (suffix ? ' npm packages' : ' 个 npm 包')));
+    assert.ok(summary.includes('v' + pkg.version));
+  }
+});
 
 test('bilingual documentation matches the shared release version', async () => {
   assert.equal(pkg.version, '1.0.2');

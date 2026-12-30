@@ -48,7 +48,7 @@ test('mode changes cannot use stale KV redirect rules, even if KV deletion fails
 test('direct SQL text edits increment revisions and invalidate old password cookies', async t => {
   const { env, domain } = await featureFixture(t); const link = await textLink(env, domain, { password: PASSWORD }); const auth = cookie(await unlock(env));
   const before = row(env, link.id); env.DB.sqlite.prepare('UPDATE links SET text_content=? WHERE id=?').run('new private body', link.id);
-  const after = row(env, link.id); assert.equal(after.version, before.version); assert.equal(after.rule_revision, before.rule_revision + 1);
+  const after = row(env, link.id); assert.equal(after.version, before.version + 1); assert.equal(after.rule_revision, before.rule_revision + 1);
   const response = await request(env, '/docs', { headers: { cookie: auth } }); assert.ok(!(await response.text()).includes('new private body'));
 });
 for (const [name, value] of [['empty', ''], ['null', null], ['number', 12], ['array', ['x']], ['too long', 'x'.repeat(16385)], ['too many bytes', '中'.repeat(12000)], ['NUL', 'a\0b'], ['unpaired surrogate', '\ud800']]) {

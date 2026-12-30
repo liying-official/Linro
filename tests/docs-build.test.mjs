@@ -11,6 +11,8 @@ const notices = {
   'NOTICE.txt': 'NOTICE',
   'TailAdmin-MIT.txt': 'LICENSES/TailAdmin-MIT.txt',
   'Recharts-MIT.txt': 'LICENSES/Recharts-MIT.txt',
+  'GlobeGL-MIT.txt': 'LICENSES/GlobeGL-MIT.txt',
+  'UI-Notices.txt': 'apps/admin/public/UI-Notices.txt',
 };
 
 test('offline handbook contains every document in both languages with unique working fragments', async () => {
@@ -33,6 +35,19 @@ test('offline handbook contains every document in both languages with unique wor
     }
   }
   assert.equal(html, await buildDocumentation(), 'building twice must be deterministic');
+});
+
+test('the public highlights and bilingual design chapter are readable without the private history', async () => {
+  const html = await buildDocumentation();
+  for (const lang of ['zh', 'en']) {
+    const article = (key) => html.split('<article id="' + lang + '-' + key + '"')[1].split('</article>')[0];
+    assert.match(article('changelog'), /v1\.0\.2/);
+    assert.match(article('changelog'), /0007/);
+    assert.match(article('design'), /Admin design/);
+    assert.doesNotMatch(article('design'), /on-primary:/);
+    assert.match(article('readme'), new RegExp('href="#' + lang + '-changelog"'));
+  }
+  assert.doesNotMatch(html, /href="\.\.\/CHANGELOG\.md"/);
 });
 
 test('a docs build copies the original notice bytes and check mode detects missing and stale copies', async t => {

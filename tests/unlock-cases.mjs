@@ -26,10 +26,8 @@ export const deniedOrigins = [
   ['wrong port', { origin: 'https://go.example.com:444', 'sec-fetch-site': 'same-origin' }],
 ];
 
-// Node Request preserves a present-but-empty header. The deployed native
-// HTTP transport drops empty/whitespace-only values.
-// Keep these policy cases explicit rather than silently filtering native tests.
-// tests/runtime/api-canary.test.mjs checks that transport behavior for drift.
+// Node Request can represent these values. The local dispatchFetch path
+// omits an empty Origin, as checked by tests/runtime/api-canary.test.mjs.
 export const deniedOriginsNodeOnly = [
   ['empty origin is not absent', { origin: '', 'sec-fetch-site': 'same-origin' }],
   ['whitespace-only origin normalizes to a present empty header', { origin: ' ', 'sec-fetch-site': 'same-origin' }],

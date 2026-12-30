@@ -30,6 +30,12 @@ Everything is kept in the current page's memory. It does not contact Workers, D1
 
 Use fictional information only. New hosts, targets, and email addresses must use reserved `.example`, `example.com`, `example.net`, or `example.org` names. Password, geographic-routing, and request-limit controls demonstrate editing; they do not provide real visitor authentication or real redirects in this simulator.
 
+### Explore Live Monitor
+
+Open Live Monitor for a simulated request pulse, regions and visits. Select a mapped record to focus the globe. The list remains available without WebGL 2. Pausing updates temporarily disables auto-scroll and preserves its previous setting. The demo does not connect to a production dataset.
+
+Try typing an expiry date and reordering geographic rules with the keyboard or a drag handle. See [interface design](DESIGN.md) and [third-party notices](./licenses/UI-Notices.txt).
+
 ## Rebuild the demo after changing the interface
 
 From the complete source folder:

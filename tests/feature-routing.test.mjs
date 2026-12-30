@@ -12,7 +12,7 @@ test('unbound KV stays D1-only and unlimited ordinary redirects do not write D1'
   assert.equal(env.DB.queries.filter(q => /^SELECT/.test(q)).length, 1);
   assert.equal(env.DB.queries.filter(q => /UPDATE|INSERT|DELETE/.test(q)).length, 0);
 });
-test('eligible KV miss fills once; a hit retains eligibility and post-KV authorization reads', async t => {
+test('successful KV refill primes the local snapshot and retains D1 authorization', async t => {
   const { env, domain } = await featureFixture(t); const link = await createLink(env, domain);
   const kv = new FakeKV(); env.REDIRECT_CACHE = kv; env.DB.queries.length = 0;
   assert.equal((await request(env)).headers.get('location'), link.target_url);
@@ -22,8 +22,11 @@ test('eligible KV miss fills once; a hit retains eligibility and post-KV authori
   for (const key of ['password_hash','password_protected','redirect_count','max_redirects','created_by']) assert.equal(Object.hasOwn(JSON.parse(value).rule, key), false, key);
   kv.operations.length = 0; env.DB.queries.length = 0;
   assert.equal((await request(env)).status, 301);
-  assert.deepEqual(kv.operations.map(o => o[0]), ['get']);
-  assert.equal(env.DB.queries.length, 2); assert.match(env.DB.queries[1], /l\.rule_revision/); assert.match(env.DB.queries[1], /target_managed/); assert.doesNotMatch(env.DB.queries[1], /SELECT l\.\*/);
+  assert.deepEqual(kv.operations, []);
+  assert.equal(env.DB.queries.length, 1);
+  assert.match(env.DB.queries[0], /l\.rule_revision/);
+  assert.match(env.DB.queries[0], /target_managed/);
+  assert.doesNotMatch(env.DB.queries[0], /SELECT l\.\*/);
   kv.operations.length = 0; env.DB.queries.length = 0;
   assert.equal((await request(env)).headers.get('location'),link.target_url);
   assert.deepEqual(kv.operations,[]); assert.equal(env.DB.queries.length,1);
@@ -122,10 +125,15 @@ test('new password and quota settings cannot be bypassed by an old unprotected K
   await patch(env, link, { password: null, max_redirects: 1 }); kv.values.set(key, old);
   assert.equal((await request(env)).status, 301); kv.values.set(key, old); await noTarget(await request(env), 403);
 });
-test('direct SQL changes invalidate route revisions even without a public version update', async t => {
+test('direct maintenance invalidates stale editors as well as route snapshots', async t => {
   const { env, domain } = await featureFixture(t, { kv: true }); const link = await createLink(env, domain);
   env.DB.sqlite.prepare('UPDATE links SET target_url=? WHERE id=?').run('https://new.example.org/', link.id);
-  assert.equal(row(env, link.id).version, 1); assert.equal(row(env, link.id).rule_revision, 2);
+  assert.equal(row(env, link.id).version, 2); assert.equal(row(env, link.id).rule_revision, 2);
+  const stale = await call(env, '/links/' + link.id, 'PATCH', {
+    version: link.version, title: 'Older form', target_url: link.target_url,
+  });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.error.code, 'version_conflict');
   assert.equal((await request(env)).headers.get('location'), 'https://new.example.org/');
 });
 test('KV hits still fail closed on D1 outages and new managed target registrations', async t => {

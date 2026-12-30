@@ -2,35 +2,38 @@
 
 [简体中文](RELEASE.md) · [Security](SECURITY.en-US.md) · [Licensing](LICENSING.en-US.md)
 
-A release is a clean copy for other people to download. Keep it separate from the folder that contains your real account settings and local development data. This guide describes **v1.0.2**.
+The current release is **v1.0.2**. See the [public highlights](CHANGELOG.en-US.md). Work in an isolated copy with public configuration templates and the committed lockfile. Preserve the settings, secrets and data of operational installations.
 
-## 1. Start with public templates
+## 1. Check the public files
 
-Use the source folder with its unchanged placeholder `deployment.example.json` and both placeholder Wrangler configurations. A configured operator checkout contains real account identifiers and is not a suitable public source package.
-
-Review all intended release files, including examples, tests, comments, Markdown, generated HTML, and demo JavaScript. Do not include real credentials, business domains, user data, private instructions, logs, backups, or historical working archives. Required public upstream links and copyright notices stay with the code.
+- Keep the [English highlights](CHANGELOG.en-US.md) and [Chinese summary](CHANGELOG.md) focused on user-visible changes and upgrade steps. Store maintenance records, logs and backups outside the published directory.
+- Examples use reserved names such as `example.org` and documentation IP ranges. Local services bind to loopback. Offline tests also use private or special address ranges and mock Cloudflare Access issuer names to exercise validation. Those values do not describe an operator installation.
+- Retain official provider URLs, public project links, the dependency registry and third-party credits. Review the generated demo, image metadata and outgoing Git history. Ignore rules do not remove tracked files.
 
 ## 2. Rebuild and check
 
-From the folder containing `package.json`:
+Run `npm run build:demo` after changing the shared UI, demo data or map assets. Run `node scripts/build-ui-notices.mjs` when dependencies or bundling change. This command builds both browser applications in memory and writes the notice inventory.
+
+Run `npm run build:docs` after editing README files, the handbook or license sources. It rebuilds `docs/index.html` and synchronizes the project license, NOTICE, three standalone MIT notices and the combined browser notices to `docs/licenses/`. Keep the full distribution together so offline links to examples and original Markdown files also work.
+
+Verify the following from the complete source folder with public Wrangler templates.
 
 ```bash
 npm ci
+npm run toolchain:versions
 npm run check
+npm run format:check
 npm test
 npm run test:runtime
 npm run build
-npm run test:browser
 npm run build:demo
-npm run build:docs
+node scripts/build-ui-notices.mjs --check
+npm run build:docs -- --check
+npm run test:browser
 npm run deploy:dry-run
 ```
 
-`build:docs` regenerates `docs/index.html` from Markdown and copies `LICENSE`, `NOTICE` and both MIT notices byte for byte into `docs/licenses/`. Distribute the `licenses/` directory alongside `index.html` for offline reading. `build:demo` regenerates `docs/demo/` from the shared interface and the demo simulator. Include these refreshed files when committing the release. CI checks generated documentation/demo synchronization; do not edit generated HTML as a separate version of the manual.
-
-Browser tests need a working Chrome/Chromium environment; set `CFL_CHROMIUM_PATH` to the installed executable if needed. Keep its sandbox enabled. An unavailable browser is an uncompleted check, not a pass. On Linux/WSL, `npm run test:disconnect` additionally checks real loopback disconnect behavior for Admin statistics.
-
-The runtime suite uses the toolchain pinned in the project's dependency tree. `npm run toolchain:versions` displays it. A dry run packages Workers without switching production traffic; it does not prove real DNS, Access, secrets, or database behavior.
+Run `npm run test:disconnect` on Linux to check connection cancellation. Browser tests require Chrome or Chromium. Use `CFL_CHROMIUM_PATH` for a custom executable location. The deployment dry run builds both Workers without switching traffic.
 
 ## 3. Stage the files to publish
 

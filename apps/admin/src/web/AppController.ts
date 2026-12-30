@@ -180,7 +180,7 @@ export class AppController extends React.Component<{ onSignOut?: () => void }, A
   }
 
   setLinkFilters = (
-    filters: Partial<Pick<AppState, 'filterDomain' | 'filterStatus' | 'searchQuery'>>,
+    filters: Partial<Pick<AppState, 'filterDomain' | 'filterStatus' | 'searchQuery' | 'q'>>,
   ) => {
     this.pageReads.cancel();
     this.setState(

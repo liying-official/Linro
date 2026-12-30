@@ -1,6 +1,8 @@
 // Public, fictional, memory-only simulator. No fetch, server, persistent data,
 // credential storage, or production authentication is used by this module.
 import manifest from '../../../package.json' with { type: 'json' };
+import catalogue from '../../../packages/shared/data/cloudflare-colos.json' with { type: 'json' };
+import previewOrigins from '../../../packages/shared/data/monitor-preview-origins.json' with { type: 'json' };
 
 export const demoVersion = manifest.version;
 export const demoCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(
@@ -44,7 +46,78 @@ const now = () => Math.floor(Date.now() / 1000);
 let state,
   authenticated = false,
   role = 'owner',
-  serial = 100;
+  serial = 100,
+  liveEvents = [],
+  liveSeq = 0,
+  lastLivePollAt = 0;
+
+const DEMO_TARGET_RPS = 1000;
+
+const DOC_IP_PREFIXES = ['192.0.2', '198.51.100', '203.0.113'];
+
+function nextDemoLiveEvent(offsetMs = 0) {
+  const link = state.links[Math.floor(Math.random() * Math.min(4, state.links.length))];
+  const domain = state.domains.find((d) => d.id === link?.domain_id);
+  const ipPrefix = DOC_IP_PREFIXES[Math.floor(Math.random() * DOC_IP_PREFIXES.length)];
+  const oct4 = Math.floor(Math.random() * 250) + 1;
+  const agents = ['Chrome', 'Safari', 'Edge', 'Firefox', 'curl'];
+  const devices = ['mobile', 'pc'];
+  const roll = Math.random();
+  const isBlocked = roll < 0.15;
+  const isError = !isBlocked && roll < 0.24;
+
+  let colo, city, country, lat, lon;
+  if (Math.random() < 0.38) {
+    const {
+      city: oCity,
+      country: oCountry,
+      lat: oLat,
+      lon: oLon,
+      colo: oColo,
+    } = previewOrigins[Math.floor(Math.random() * previewOrigins.length)];
+    colo = oColo;
+    city = oCity;
+    country = oCountry;
+    lat = Math.max(-70, Math.min(72, oLat + (Math.random() - 0.5) * 1.4));
+    lon = oLon + (Math.random() - 0.5) * 1.6;
+  } else {
+    const {
+      colo: pColo,
+      city: pCity,
+      country: pCountry,
+      lat: edgeLat,
+      lon: edgeLon,
+    } = catalogue.locations[Math.floor(Math.random() * catalogue.locations.length)];
+    colo = pColo;
+    city = pCity;
+    country = pCountry;
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 2.0 + Math.random() * 6.5;
+    lat = Math.max(-70, Math.min(72, edgeLat + Math.sin(angle) * radius));
+    lon =
+      edgeLon + (Math.cos(angle) * radius) / Math.max(0.35, Math.cos((edgeLat * Math.PI) / 180));
+  }
+  if (lon > 180) lon -= 360;
+  if (lon < -180) lon += 360;
+
+  return {
+    id: `demo-${++liveSeq}`,
+    timestamp: Date.now() - offsetMs,
+    ip: `${ipPrefix}.${oct4}`,
+    hostname: domain?.hostname ?? 'go.linro.example',
+    slug: link?.slug ?? 'welcome',
+    agent: agents[Math.floor(Math.random() * agents.length)],
+    device: devices[Math.floor(Math.random() * devices.length)],
+    outcome: isBlocked ? 'blocked' : isError ? 'error' : 'ok',
+    status_code: isBlocked ? 403 : isError ? 404 : link?.response_mode === 'text' ? 200 : 302,
+    event_type: isBlocked ? 'vpn_blocked' : isError ? 'error' : 'success',
+    country,
+    city,
+    lat: Number(lat.toFixed(4)),
+    lon: Number(lon.toFixed(4)),
+    colo,
+  };
+}
 function seed() {
   const stamp = now();
   const users = Object.keys(scopes).map((r, i) => ({
@@ -135,6 +208,9 @@ export function resetDemo() {
   authenticated = false;
   role = 'owner';
   serial = 100;
+  liveEvents = [];
+  liveSeq = 0;
+  lastLivePollAt = 0;
 }
 resetDemo();
 export function enterDemo(code) {
@@ -454,6 +530,28 @@ function dispatch(path, method, body) {
   if (pathname === '/stats' && method === 'GET') {
     requireScope('analytics:read');
     return stats(query);
+  }
+  if (pathname === '/stats/live' && method === 'GET') {
+    requireScope('analytics:read');
+    const nowMs = Date.now();
+    const elapsedMs =
+      lastLivePollAt === 0 ? 500 : Math.min(1500, Math.max(120, nowMs - lastLivePollAt));
+    lastLivePollAt = nowMs;
+    const jitter = 0.92 + Math.random() * 0.16;
+    const batchSize = Math.max(1, Math.round((elapsedMs / 1000) * DEMO_TARGET_RPS * jitter));
+    const batch = [];
+    for (let i = 0; i < batchSize; i++) {
+      const offsetMs = Math.round((i / batchSize) * elapsedMs);
+      batch.push(nextDemoLiveEvent(offsetMs));
+    }
+    liveEvents = batch;
+    return {
+      available: true,
+      source: 'demo_simulated_cf',
+      minutes: Number(query.get('minutes') || 15),
+      events: liveEvents,
+      viewer_edge: { colo: 'NRT', country: 'JP', city: 'Tokyo', lat: 35.6762, lon: 139.6503 },
+    };
   }
   if (pathname === '/links' && method === 'GET') {
     requireScope('links:read');

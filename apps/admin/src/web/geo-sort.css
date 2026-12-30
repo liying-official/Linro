@@ -1,0 +1,46 @@
+.geo-rule-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.geo-rule-actions button {
+  padding-inline: 4px;
+}
+.geo-rule .geo-sort-handle {
+  min-width: 28px;
+  padding-block: 6px;
+  border-color: transparent;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+}
+.geo-rule .geo-sort-handle:enabled {
+  cursor: grab;
+}
+.geo-rule[data-dragging] {
+  z-index: 1;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 3px var(--accent-light),
+    0 0 0 4px var(--accent);
+}
+.geo-rule[data-dragging] .geo-sort-handle:enabled {
+  cursor: grabbing;
+  background: var(--accent-light);
+}
+@media (max-width: 720px) {
+  .geo-rule-actions {
+    display: contents;
+  }
+  .geo-rule .geo-sort-handle {
+    grid-column: 1;
+    border-color: var(--border);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .geo-rule,
+  .geo-rule-actions button {
+    transition: none !important;
+  }
+}

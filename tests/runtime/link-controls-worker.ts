@@ -59,6 +59,10 @@ function measuredCache(binding: KVBinding): KVBinding {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const measure = (env as Env & { MEASURE_KV?: string }).MEASURE_KV === 'true';
+    if (measure && env.REDIRECT_CACHE && new URL(request.url).pathname === '/__test__/fresh-binding') {
+      measured.delete(env.REDIRECT_CACHE);
+      return new Response(null, { status: 204 });
+    }
     if (measure && new URL(request.url).pathname === '/__test__/kv-metrics') return Response.json(cacheCalls);
     if (measure && new URL(request.url).pathname === '/__test__/route-metrics') return Response.json({...d1,...cacheCalls});
     // Invoke the real Admin handler; no auth or data gate is mocked.

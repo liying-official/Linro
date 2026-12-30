@@ -225,7 +225,13 @@ export function DashboardShell(props: Props) {
             </button>
           </div>
         </header>
-        <main id="main-content" className="ta-content mx-auto p-4 md:p-6" tabIndex={-1}>
+        <main
+          id="main-content"
+          className={
+            page === 'monitor' ? 'ta-content ta-content-monitor' : 'ta-content mx-auto p-4 md:p-6'
+          }
+          tabIndex={-1}
+        >
           {children}
         </main>
       </div>

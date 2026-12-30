@@ -1,0 +1,130 @@
+.expiry-field {
+  min-width: 0;
+}
+.expiry-field > label {
+  font-weight: 500;
+}
+.expiry-control {
+  position: relative;
+  anchor-name: --linro-expiry;
+}
+.expiry-control input {
+  min-width: 0;
+  padding-inline-end: 42px;
+}
+.expiry-control input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.expiry-trigger {
+  position: absolute;
+  inset: 0 4px 0 auto;
+  margin: auto;
+}
+
+.expiry-calendar {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(318px, 100vw - 20px);
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 44px #0d394a33;
+  font-size: 13px;
+}
+.expiry-calendar::backdrop {
+  background: #0d394a14;
+}
+@position-try --linro-expiry-center {
+  inset: 0;
+  margin: auto;
+}
+@supports (position-try-fallbacks: flip-block) and (top: anchor(bottom)) {
+  @media (min-width: 720px) {
+    .expiry-calendar {
+      position-anchor: --linro-expiry;
+      inset: calc(anchor(bottom) + 6px) anchor(right) auto auto;
+      margin: 0;
+      position-try-fallbacks: flip-block, --linro-expiry-center;
+    }
+  }
+}
+.expiry-panel {
+  padding: 12px 16px 16px;
+}
+.expiry-heading,
+.expiry-time,
+.expiry-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.expiry-calendar .rdp-month {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  text-align: center;
+  font-weight: 600;
+}
+.expiry-calendar .rdp-chevron {
+  width: 18px;
+  fill: currentColor;
+}
+.expiry-calendar .rdp-month_grid {
+  grid-column: 1 / -1;
+  table-layout: fixed;
+  text-align: center;
+}
+.expiry-calendar .rdp-day,
+.expiry-calendar .rdp-weekday {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.expiry-calendar .rdp-weekday {
+  height: 28px;
+  font-size: 11px;
+}
+.expiry-calendar .rdp-month button {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border-color: transparent;
+  outline-offset: -2px;
+}
+.expiry-calendar .rdp-outside:not(.rdp-selected) button {
+  opacity: 0.65;
+}
+.expiry-calendar .rdp-today button {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  font-weight: 600;
+}
+.expiry-calendar .rdp-selected button {
+  background: var(--accent);
+  font-weight: 700;
+}
+.expiry-time {
+  margin: 10px 0 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.expiry-calendar .expiry-time input[type='time'] {
+  width: auto;
+  min-width: 0;
+  background: var(--surface);
+  padding: 7px 8px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .expiry-calendar button,
+  .expiry-trigger {
+    transition: none;
+  }
+}

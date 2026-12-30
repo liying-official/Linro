@@ -1,5 +1,19 @@
 import type { DomainRow, JsonRecord, LinkRow, UserRow } from './models';
+import { localDateTime } from './view-format';
 import type { Locale } from './i18n';
+
+export function kvCacheError(seconds: number | null, locale: Locale): string {
+  if (
+    seconds === null ||
+    seconds === 0 ||
+    (Number.isSafeInteger(seconds) && seconds >= 60 && seconds <= 86400)
+  )
+    return '';
+  return locale === 'zh-CN'
+    ? 'KV 缓存时间须留空、填 0，或填写 60–86400 的整数秒。'
+    : 'KV cache time must be blank, 0, or an integer from 60 to 86400 seconds.';
+}
+
 export function linkFormBody(
   values: FormData,
   row: LinkRow | undefined,
@@ -15,17 +29,8 @@ export function linkFormBody(
   const output = values.get('response_mode') === 'text' ? 'text' : 'redirect';
   const kvInput = values.get('kv_cache_ttl');
   const kvCacheTTL = kvInput === null || kvInput === '' ? null : Number(kvInput);
-  if (
-    kvCacheTTL !== null &&
-    (!Number.isSafeInteger(kvCacheTTL) ||
-      (kvCacheTTL !== 0 && (kvCacheTTL < 60 || kvCacheTTL > 86400)))
-  ) {
-    throw new Error(
-      locale === 'zh-CN'
-        ? 'KV 缓存时间须留空、填 0，或填写 60–86400 的整数秒。'
-        : 'KV cache time must be blank, 0, or an integer from 60 to 86400 seconds.',
-    );
-  }
+  const error = kvCacheError(kvCacheTTL, locale);
+  if (error) throw new Error(error);
   const body: JsonRecord = {
     response_mode: output,
     text_content: output === 'text' ? values.get('text_content') : '',
@@ -48,6 +53,8 @@ export function linkFormBody(
   if (values.get('password_action') === 'set') body.password = values.get('password');
   else if (values.get('password_action') === 'remove') body.password = null;
   if (row) {
+    // Re-parsing an unchanged wall time can select a different instant at a DST fold.
+    if (expires === localDateTime(row.expires_at)) body.expires_at = row.expires_at;
     body.version = row.version;
     body.reset_redirect_count = values.get('reset_redirect_count') === 'on';
   }

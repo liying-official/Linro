@@ -7,6 +7,7 @@ const wrangler = createRequire(require.resolve('wrangler/package.json'));
 const miniflare = createRequire(wrangler.resolve('miniflare/package.json'));
 const { Response: WorkerResponse, WebSocketPair } = wrangler('miniflare');
 const { WebSocketServer } = miniflare('ws');
+export { WebSocketServer };
 
 export function installSocketRuntime() {
   const response = globalThis.Response;

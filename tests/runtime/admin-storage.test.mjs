@@ -74,8 +74,40 @@ async function fixture(t, beforeUpgrade) {
     };
   }
   assert.equal((await api('/session')).status, 200);
-  return { db, api, mf };
+  return { db, api, mf, router };
 }
+
+test('native D1 archives 401 groups across checkpoints and rejects a stale editor', async (t) => {
+  const { db, api, mf, router } = await fixture(t);
+  const ids = Array.from({ length: 401 }, () => crypto.randomUUID()).sort();
+  await db.prepare(
+    "INSERT INTO links(id,domain_id,slug,target_url,created_at,updated_at) " +
+    "SELECT value,?,'archive-'||key,'https://example.org/',0,0 FROM json_each(?)",
+  ).bind(domain, JSON.stringify(ids)).run();
+  const date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const rows = ids.map((link_id) => ({ link_id, date, clicks: '2' }));
+  for (const page of [rows, rows.slice(400)]) {
+    router.expect(
+      { url: 'https://api.cloudflare.com/client/v4/accounts/' + 'a'.repeat(32) + '/analytics_engine/sql', method: 'POST' },
+      { status: 200, body: JSON.stringify({ data: page }) },
+    );
+    assert.equal((await mf.dispatchFetch(origin + '/__test__/rollup', {redirect:'manual'})).status, 204);
+    const size = page === rows ? 400 : 401;
+    assert.equal(await db.prepare('SELECT sum(clicks) AS total FROM daily_stats').first('total'), size * 2);
+    const cursor = await db.prepare("SELECT value FROM settings WHERE key='analytics_rollup_cursor'").first();
+    if (size === 400) assert.equal(JSON.parse(cursor.value).link_id, ids[399]);
+    else assert.equal(cursor, null);
+  }
+  const path = '/links/' + ids[0];
+  const old = (await api(path)).data;
+  await db.prepare("UPDATE links SET target_url='https://example.org/new' WHERE id=?").bind(ids[0]).run();
+  const stale = await api(path, 'PATCH', { version: old.version, target_url: old.target_url });
+  assert.equal(stale.status, 409);
+  const current = (await api(path)).data;
+  assert.equal(current.version, old.version + 1);
+  assert.equal(current.rule_revision, old.rule_revision + 1);
+  assert.equal(current.target_url, 'https://example.org/new');
+});
 
 test('native D1 checks the escaped LIKE pattern at the UTF-8 byte limit', async (t) => {
   const { api, db } = await fixture(t);

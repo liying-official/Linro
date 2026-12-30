@@ -1,5 +1,5 @@
 import React from 'react';
-import { MAX_TARGET_URL_CHARS } from '../../../../packages/shared/src/limits';
+import { GeoRuleList, type GeoRuleRow } from './GeoRuleList';
 import { vpnLabels } from './VPNStats';
 import { Field } from './components';
 import type { Locale } from './i18n';
@@ -31,6 +31,15 @@ export const optionLabels = {
     target: '分流目标地址',
     add: '添加分流规则',
     remove: '移除规则',
+    removeShort: '移除',
+    reorder: '调整规则顺序',
+    sortable: '可排序的规则',
+    sortHint:
+      '拖动或按空格键、回车键选中，用上下方向键移动，再按空格键、回车键放下。按 Esc 取消。国家仍优先匹配。',
+    pickedUp: '已选中规则',
+    position: '当前位置',
+    dropped: '规则已放至位置',
+    cancelled: '已取消排序。',
     regions: {
       AF: '非洲',
       AN: '南极洲',
@@ -69,6 +78,15 @@ export const optionLabels = {
     target: 'Routing target URL',
     add: 'Add routing rule',
     remove: 'Remove rule',
+    removeShort: 'Remove',
+    reorder: 'Reorder rule',
+    sortable: 'Sortable rule',
+    sortHint:
+      'Drag or press Space or Enter to pick up. Use Up and Down to move, Space or Enter to drop, and Escape to cancel. Countries still match first.',
+    pickedUp: 'Picked up rule',
+    position: 'Current position',
+    dropped: 'Dropped rule at position',
+    cancelled: 'Reordering cancelled.',
     regions: {
       AF: 'Africa',
       AN: 'Antarctica',
@@ -107,14 +125,15 @@ export function LinkOptions({
   disabled,
 }: Props) {
   const t = optionLabels[locale];
-  const [rules, setRules] = React.useState<GeoRule[]>(() =>
-    (link?.geo_rules ?? []).map((rule) => ({ ...rule })),
+  const [rows, setRows] = React.useState<GeoRuleRow[]>(() =>
+    (link?.geo_rules ?? []).map((rule, index) => ({ id: index + 1, rule: { ...rule } })),
   );
+  const nextId = React.useRef(rows.length + 1);
+  // Keep editor identities separate from the three fields accepted by the API.
+  const rules = rows.map(({ rule }) => rule);
   const [passwordAction, setPasswordAction] = React.useState(
     link?.password_protected ? 'keep' : 'none',
   );
-  const update = (index: number, change: Partial<GeoRule>) =>
-    setRules((rows) => rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
   return (
     <fieldset className="link-options" disabled={disabled}>
       <legend>{t.title}</legend>
@@ -127,72 +146,17 @@ export function LinkOptions({
             name="geo_rules_json"
             value={JSON.stringify(textMode ? [] : rules)}
           />
-          <div className="geo-rules">
-            {rules.map((rule, index) => (
-              <div className="geo-rule" key={index}>
-                <select
-                  aria-label={`${t.geo} ${index + 1}`}
-                  value={rule.kind}
-                  onChange={(event) =>
-                    update(index, { kind: event.target.value as GeoRule['kind'], code: '' })
-                  }
-                >
-                  <option value="country">{t.country}</option>
-                  <option value="continent">{t.continent}</option>
-                </select>
-                {rule.kind === 'country' ? (
-                  <input
-                    aria-label={`${t.code} ${index + 1}`}
-                    title={t.codeHint}
-                    placeholder="CN"
-                    value={rule.code}
-                    pattern="[A-Z]{2}"
-                    minLength={2}
-                    maxLength={2}
-                    required
-                    onChange={(event) => update(index, { code: event.target.value.toUpperCase() })}
-                  />
-                ) : (
-                  <select
-                    aria-label={`${t.continent} ${index + 1}`}
-                    required
-                    value={rule.code}
-                    onChange={(event) => update(index, { code: event.target.value })}
-                  >
-                    <option value="">—</option>
-                    {Object.entries(t.regions).map(([code, label]) => (
-                      <option key={code} value={code}>
-                        {label} ({code})
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <input
-                  aria-label={`${t.target} ${index + 1}`}
-                  type="url"
-                  placeholder="https://example.org/regional"
-                  maxLength={MAX_TARGET_URL_CHARS}
-                  required
-                  value={rule.target_url}
-                  onChange={(event) => update(index, { target_url: event.target.value })}
-                />
-                <button
-                  type="button"
-                  className="danger-text"
-                  aria-label={`${t.remove} ${index + 1}`}
-                  onClick={() => setRules((rows) => rows.filter((_, i) => i !== index))}
-                >
-                  {t.remove}
-                </button>
-              </div>
-            ))}
-          </div>
+          <GeoRuleList rows={rows} setRows={setRows} labels={t} disabled={disabled} />
           <button
             type="button"
             disabled={disabled || rules.length >= 32}
-            onClick={() =>
-              setRules((rows) => [...rows, { kind: 'country', code: '', target_url: '' }])
-            }
+            onClick={() => {
+              const id = nextId.current++;
+              setRows((current) => [
+                ...current,
+                { id, rule: { kind: 'country', code: '', target_url: '' } },
+              ]);
+            }}
           >
             {t.add}
           </button>

@@ -27,7 +27,7 @@ for (const kind of ['redirect','text']) {
     const events = []; const { env, domain } = await featureFixture(t, { ANALYTICS_ENABLED:'true', ANALYTICS:{writeDataPoint:e=>events.push(e)}, CLOUDFLARE_DEVICE_TYPE_ENABLED:'true' });
     const link = await createLink(env, domain, { response_mode:kind, text_content:kind==='text'?'test body':'', max_redirects:3 });
     const response = await request(env,'/docs',{cf:{timezone:'Europe/Paris',country:'FR'},headers:{'CF-Device-Type':'desktop','user-agent':'Mozilla/5.0 (iPhone)'}}); assert.equal(response.status,kind==='text'?200:301); assert.equal(events.length,1);
-    assert.equal(events[0].blobs[5],'Europe/Paris'); assert.equal(events[0].blobs[6],'pc'); assert.equal(events[0].blobs[7],kind); assert.equal(events[0].indexes[0],link.id); assert.deepEqual(events[0].doubles,[1,kind==='text'?200:301,0,0,0,1,0]);
+    assert.equal(events[0].blobs[5],'Europe/Paris'); assert.equal(events[0].blobs[6],'pc'); assert.equal(events[0].blobs[7],kind); assert.equal(events[0].indexes[0],link.id); assert.deepEqual(events[0].doubles,[1,kind==='text'?200:301,0,0,0,1,0,0,0,0]);
     await request(env,'/docs',{method:'HEAD',cf:{timezone:'Asia/Tokyo'}}); await request(env,'/unknown'); assert.equal(events.length,1);
     await patch(env,link,{password:PASSWORD}); await request(env); await unlock(env,'docs','bad'); await unlock(env); assert.equal(events.length,1);
   });

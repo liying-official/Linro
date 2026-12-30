@@ -28,7 +28,7 @@ test('unknown/deleted selected IDs fail before querying AE, even when AE is disa
   assert.equal(calls, 0);
 });
 for (const mode of ['all', 'single', 'multi']) {
-  test(`all eight statistics queries consistently aggregate ${mode} scope and sample weights`, async t => {
+  test(`all seven statistics queries consistently aggregate ${mode} scope and sample weights`, async t => {
     const { env, domain } = await setup(configured); t.after(() => env.DB.close());
     const links = await Promise.all(['one', 'two', 'unselected'].map(slug => createLink(env, domain, { slug })));
     // Distinct fixture events. We evaluate the exact validated index predicate
@@ -56,7 +56,7 @@ for (const mode of ['all', 'single', 'multi']) {
       return Response.json({ data: [{ clicks: sum }] });
     });
     const result = await stats(env, 7, selection); const expected = mode === 'all' ? 96 : mode === 'single' ? 2 : 6;
-    assert.equal(result.clicks, expected); assert.equal(result.timeline[0].clicks, expected); assert.equal(sqls.length, 8); assert.equal(peak, 2);
+    assert.equal(result.clicks, expected); assert.equal(result.timeline[0].clicks, expected); assert.equal(sqls.length, 7); assert.equal(peak, 2);
     assert.equal(result.devices.reduce((n, r) => n + r.clicks, 0), expected); assert.equal(result.timezones.reduce((n, r) => n + r.clicks, 0), expected);
     assert.deepEqual(result.link_ids, selection); assert.equal(result.dimension_sources.browser_timezone, 'javascript_client_reported_untrusted'); assert.equal(result.dimension_sources.timezone, 'javascript_client_reported'); assert.equal(result.timezone, 'UTC');
     if (mode !== 'all') assert.ok(result.top.every(r => r.link_id !== links[2].id));
@@ -71,7 +71,7 @@ test('legacy empty dimensions combine with none without fabricating device or ti
 test('provider failure after one dimension is not shown as a complete successful dashboard', async t => {
   const { env } = await setup(configured); t.after(() => env.DB.close()); let reads = 0;
   mockFetch(t, async () => ++reads === 6 ? new Response('fixture throttle', { status: 429 }) : Response.json({ data: [] }));
-  const r = await call(env, '/stats?days=7'); assert.equal(r.status, 502); assert.equal(reads, 6); assert.equal(r.data, undefined);
+  const r = await call(env, '/stats?days=7'); assert.equal(r.status, 429); assert.equal(r.response.headers.get('retry-after'), '300'); assert.equal(reads, 6); assert.equal(r.data, undefined);
 });
 test('archive filtering uses actual parameterized SQLite and never reports invented dimension detail', async t => {
   const { env, domain } = await setup(); t.after(() => env.DB.close()); const links = [];

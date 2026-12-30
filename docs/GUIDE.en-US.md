@@ -16,7 +16,7 @@ A short link works like a signpost: a visitor reads a short address, and Linro t
 | D1 | The shared database, like the office notebook | Links, rules, users, settings, and audit records |
 | Access | The login gate before the staff area | Protects the entire admin hostname |
 | Binding | A named connection between a Worker and a resource | Both Workers use `DB` for the same D1 database |
-| Migration | A numbered change to database tables | Files `0001` through `0006` in `migrations/` |
+| Migration | A numbered change to database tables | Files `0001` through `0007` in `migrations/` |
 | Secret | A private value stored separately from public configuration | Password roots and optional API credentials |
 | Slug | The short code after a domain | `welcome` in `https://go.example.com/welcome` |
 
@@ -42,7 +42,7 @@ node -p "require('./package.json').name + ' ' + require('./package.json').versio
 npm ci
 ```
 
-The project should report `linro 1.0.2`. `npm ci` installs exactly the dependency tree in `package-lock.json`; keep that lockfile. The project pins Wrangler **4.132.0**. To see the resolved Wrangler/Miniflare/workerd toolchain, run `npm run toolchain:versions`.
+The project should report `linro 1.0.2`. Keep `package-lock.json` so `npm ci` can install the locked versions. The project pins Wrangler **4.172.1**. Run `npm run toolchain:versions` to see the installed Wrangler, Miniflare, and workerd versions.
 
 If your system has `sha256sum`, you can check an untouched source release with `sha256sum -c MANIFEST.sha256` from its root. After your own edits, original manifest differences are expected; release packaging creates a new manifest.
 
@@ -215,6 +215,7 @@ The release contains:
 | `0004_browser_checks.sql` | Per-link `block_vpn` policy |
 | `0005_link_kv_cache.sql` | Per-link KV TTL and rule invalidation |
 | `0006_destination_hosts_and_archive.sql` | Canonical destination hosts, race guards, and archive ordering index |
+| `0007_link_edit_version.sql` | Advance the edit version on direct link maintenance to reject stale forms |
 
 After confirming the target account/database, and backing up any existing data:
 
@@ -336,6 +337,8 @@ Start with 302 and `cache_ttl=0`. Browsers can remember permanent redirects such
 Editing uses a `version`, like a revision number on a shared document. If someone changes the link after you opened the form, a 409 conflict asks you to reload and compare changes. Do not blindly replay the old form with a new version number.
 
 Bulk enable/disable/delete handles at most ten items per API call and can partially succeed. Read the individual results. Disabled, expired, and exhausted filters can overlap; they are not separate parts that add up to the total.
+
+The expiry picker uses local browser time. Selecting a day in an empty field suggests 23:59:59. Apply writes the value back to the form. Reorder routing rules by touch or keyboard. If validation fails, check the highlighted field before submitting again.
 
 ### 5.2 Understand destinations and query parameters
 
@@ -484,11 +487,31 @@ It runs a bounded read-only `SELECT 1`, without printing the token. Success does
 
 A successful final business GET records a click; HEAD, password pages, browser pages, and intermediate verification responses do not. Policy rejections have separate counters. Counts are sampled weighted estimates, not unique people. Events omit raw IPs, full user agents, target URLs, text bodies, cookies, and passwords; referrers are reduced to hostnames.
 
-The dashboard uses one AE query. Full statistics use eight queries, at most two concurrently, within a shared ten-second deadline. Completed results may be reused for 15 seconds within one instance; permissions and selected-link existence are still checked. Frequent full-dashboard polling is unnecessary work.
+The dashboard uses one AE query. Full statistics normally use seven data queries, at most two concurrently, within a shared ten-second deadline. Completed results may be reused for 15 seconds within one instance; permissions and selected-link existence are still checked. Frequent full-dashboard polling is unnecessary work.
+
+On a new deployment, the table may not exist until the first write. The server recognizes explicit missing-table responses and can confirm ambiguous table-level diagnostics with `SHOW TABLES`. Confirmed absence gives empty statistics and holds the archive checkpoint. Investigate authentication, query and network errors separately.
 
 Daily archiving runs only when analytics and `analytics_rollup_enabled` are both on. Cron defaults to every 15 minutes; supported intervals are 5, 15, 30, 60, 360, and 1440 minutes. It initially archives the two most recent complete UTC days, processes up to 400 link/day groups per batch, saves progress, and catches up from the completed watermark. A completed window is normally rechecked after six hours; unchanged estimates do not rewrite daily rows.
 
 The D1 archive keeps daily click totals, not all live country/timezone/device dimensions. Disabling analytics leaves old archive rows readable. To inspect growth or choose retention periods, see [Retention](RETENTION.en-US.md). `available:false` and a query failure are different from zero clicks.
+
+<a id="live-monitor"></a>
+
+#### Using Live Monitor
+
+Open Live Monitor with `analytics:read`. The default window is 60 minutes. Choose 15 or 30 minutes or filter by hostname and slug. With analytics available, a visible, unpaused page normally polls every 20 seconds. Sampling, ingestion and caching can delay updates.
+
+| Display | Interpretation |
+| --- | --- |
+| Requests, regions and pulse | Weighted estimates include recorded successes and policy denials. The pulse covers the last 30 completed seconds. |
+| Visit feed | Each request fetches up to 100 recent samples. The feed holds up to 60 rows. Its length does not measure requests per second. |
+| Globe | Arcs require both visitor and edge locations. Airport coordinates are approximate map references. Unmapped samples remain in the feed. Without WebGL 2, the feed and charts remain available. |
+
+Selecting a mapped record temporarily stops rotation. Auto-orbit resumes according to the existing setting. Pausing updates disables the feed’s auto-scroll control without changing its saved choice for this view. Reduced motion still allows manual zoom.
+
+If analytics is off, the session flag reserves space for the notice. After the live endpoint confirms that configuration is incomplete, select preview to see synthetic events. Preview does not write to the production dataset. An authentication or permission error does not start preview.
+
+The details panel accepts a same-origin Fetch, SSE or WebSocket path that you supply. The example path requires your own implementation. During a pause, SSE and WebSocket retain up to 1,000 incoming records, overwriting the oldest first and reporting the dropped count on resume. See the [API](API.en-US.md) and [analytics privacy](SECURITY.en-US.md#analytics-data).
 
 ### 6.5 Browser timezone collection and VPN checks
 
@@ -507,13 +530,15 @@ Before enabling `block_vpn`, give Redirect a read-only Radar token with **Accoun
 npx wrangler secret put RADAR_API_TOKEN --config apps/redirect/wrangler.jsonc
 ```
 
-The Worker checks Tor and the visitor ASN before the password page; only ASNs in the Radar categories `ACCESS_ISP` and `ORGANIZATION` proceed. Classification lookups have bounded caching, concurrency sharing, and failure cooldowns. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be strictly below 55 ms. Exactly 55 ms does not qualify. Missing/unverifiable RTT also denies it. [Radar setup](https://developers.cloudflare.com/radar/get-started/first-request/)
+The Worker checks Tor and the visitor ASN before the password page; only ASNs in the Radar categories `ACCESS_ISP` and `ORGANIZATION` proceed. Classification lookups have bounded caching, concurrency sharing, and failure cooldowns. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be at most 55 ms. Missing/unverifiable RTT also denies it. [Radar setup](https://developers.cloudflare.com/radar/get-started/first-request/)
 
 The browser reports `Intl.DateTimeFormat().resolvedOptions().timeZone`. The server compares normalized timezone identifiers with `request.cf.timezone`, not just today's UTC offset. `request.cf.country === 'T1'` is the Tor signal. Self-reported timezone is untrusted. Travel, system settings, shared networks, device load, and geolocation mistakes can cause false positives. Unknown timezone is not proof of VPN use, but `block_vpn` rejects it.
 
 A check page leads to a same-origin POST, a short-lived proof cookie, and a fresh GET with current D1 checks. Proof expires within the original 120-second challenge window. There is no server-side one-use consumption table; do not describe it as absolutely replay-proof. JavaScript/cookies are needed for the intended flow. HEAD skips collection-only JavaScript, but a VPN-protected HEAD without valid proof returns 403.
 
 Browser checking adds requests and latency. Use it where its policy is useful, not simply because it is available. A pre-challenge network denial returns a 403 result page and sends no RTT probe.
+
+Classified ASN results can be cached at the edge for up to 24 hours, unclassified results for up to five minutes. One WebSocket upgrade carries the five rounds, with four waits between rounds. The measurement window is at most 30 seconds and cannot extend the original challenge deadline.
 
 ### 6.6 Device headers and rate limits
 
@@ -543,7 +568,7 @@ npx wrangler d1 export DB --remote --config apps/admin/wrangler.jsonc --output L
 
 Keep the old working copy available. Merge the new source into a separate working directory with your reviewed private settings. Preserve both Worker names, the account and D1 IDs, hostnames, Access settings, optional resource bindings, dataset, and existing root secrets. Do not replace them with public templates.
 
-Check all six migrations against the actual database. If all are already applied, this v1.0.2 patch needs no additional migration. Otherwise back up and apply pending migrations with the normal commands. Re-run checks, build, regular/runtime/browser tests, and dry run. `npm run deploy` does not create or migrate D1.
+Check all seven migrations against the actual database. Back up and apply pending migrations with the normal commands. Migration 0007 updates triggers and preserves stored links. Re-run checks, build, regular/runtime/browser tests, and dry run. `npm run deploy` does not create or migrate D1.
 
 For a normal reviewed deployment, use `npm run deploy` and verify both active Workers. Operators who need a separate upload/review/traffic-switch step can use Wrangler versions:
 

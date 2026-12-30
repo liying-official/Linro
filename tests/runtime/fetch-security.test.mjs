@@ -80,3 +80,43 @@ for (const code of [301, 302, 303, 307, 308]) test(`workerd Analytics ${code} ne
   const response = await mf.dispatchFetch('https://test.invalid/analytics', { redirect: 'manual' }); assert.equal(response.status, 502);
   assert.equal((await response.json()).error.code, 'analytics_query_failed'); assert.equal(followed, 0);
 });
+test('workerd Analytics handles unwritten dataset errors and SHOW TABLES verification without redirects', { timeout: 60000 }, async t => {
+  const { mf, router } = await fixture(t);
+  router.expect(
+    { url: endpoint, method: 'POST', body: 'SELECT 1 FORMAT JSON' },
+    { status: 422, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Input was invalid: unknown table: fixture_clicks' },
+  );
+  const direct = await mf.dispatchFetch('https://test.invalid/analytics', { redirect: 'manual' });
+  assert.equal(direct.status, 200);
+  assert.deepEqual((await direct.json()).data, []);
+  router.assertComplete();
+
+  router.expect(
+    { url: endpoint, method: 'POST', body: 'SELECT 1 FORMAT JSON' },
+    { status: 422, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Input was invalid: dataset fixture_clicks has no schema yet' },
+  );
+  router.expect(
+    { url: endpoint, method: 'POST', body: 'SHOW TABLES FORMAT JSON' },
+    { status: 200, headers: { 'content-type': 'application/json' }, body: '{"meta":[{"name":"table","type":"String"}],"data":[{"table":"other_dataset"}],"rows":1}' },
+  );
+  const verified = await mf.dispatchFetch('https://test.invalid/analytics', { redirect: 'manual' });
+  assert.equal(verified.status, 200);
+  assert.deepEqual((await verified.json()).data, []);
+  router.assertComplete();
+
+  let followed = 0;
+  router.expect(
+    { url: endpoint, method: 'POST', body: 'SELECT 1 FORMAT JSON' },
+    { status: 422, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Input was invalid: dataset fixture_clicks has no schema yet' },
+  );
+  router.expect(
+    { url: endpoint, method: 'POST', body: 'SHOW TABLES FORMAT JSON' },
+    { status: 302, headers: { location: 'https://must-not-contact.invalid/tables' } },
+  );
+  for (const method of ['GET', 'POST'])
+    router.expect({ url: 'https://must-not-contact.invalid/tables', method }, () => { followed++; return { status: 200, body: '{"data":[]}' }; }, { optional: true, persist: true });
+  const redirected = await mf.dispatchFetch('https://test.invalid/analytics', { redirect: 'manual' });
+  assert.equal(redirected.status, 502);
+  assert.equal((await redirected.json()).error.code, 'analytics_query_failed');
+  assert.equal(followed, 0);
+});

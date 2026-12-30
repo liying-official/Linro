@@ -92,7 +92,7 @@ export function errorResponse(error: unknown, requestId: string): Response {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        ...(e.status === 429 ? { 'Retry-After': '60' } : {}),
+        ...(e.status === 429 ? { 'Retry-After': String(e.retryAfterSeconds ?? 60) } : {}),
       },
     },
   );

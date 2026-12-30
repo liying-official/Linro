@@ -57,8 +57,9 @@ export async function updateLink(context: ApiContext): Promise<Response> {
   const id = routeId(context);
   const body = await readJSON(request);
   const version = needVersion(body);
-  const old = await current<Link>(env.DB, 'links', id, version);
-  requireLinkOwner(principal, old);
+  const old = await current<Link>(env.DB, 'links', id, version, (row) =>
+    requireLinkOwner(principal, row),
+  );
   const { link, destinationHosts } = await prepareLink(body, env, old);
   const resetCount = body.reset_redirect_count === true ? 1 : 0;
   const workspace = linkWriteScope(principal) === 'workspace' ? 1 : 0;
@@ -139,8 +140,9 @@ export async function deleteLink(context: ApiContext): Promise<Response> {
     1,
     Number.MAX_SAFE_INTEGER,
   );
-  const old = await current<Link>(env.DB, 'links', id, version);
-  requireLinkOwner(principal, old);
+  const old = await current<Link>(env.DB, 'links', id, version, (row) =>
+    requireLinkOwner(principal, row),
+  );
   const workspace = linkWriteScope(principal) === 'workspace' ? 1 : 0;
   const result = await env.DB.batch([
     env.DB.prepare(

@@ -43,6 +43,7 @@ type PageInput = Pick<
   | 'linkCursors'
   | 'pageLoading'
   | 'settings'
+  | 'session'
 >;
 type PageData = Pick<
   AppState,
@@ -81,7 +82,9 @@ export async function readPage(
       update.links = (
         await read<CursorPage<LinkRow>>(linkPagePath(new URLSearchParams({ limit: '5' })))
       ).items;
-      if (!changed || !state.analytics) {
+      if (!state.session?.scopes?.includes('analytics:read')) {
+        update.analytics = null;
+      } else if (!changed || !state.analytics) {
         try {
           update.analytics = await read<AnalyticsData>('/stats?days=7&view=dashboard');
         } catch (error) {
@@ -119,6 +122,8 @@ export async function readPage(
       update.analytics = await read<AnalyticsData>('/stats?' + params);
       break;
     }
+    case 'monitor':
+      break;
     case 'users':
       update.users = await read<UserRow[]>('/users');
       break;

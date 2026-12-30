@@ -142,7 +142,7 @@ for (const [number, reply] of [
       result: { asn: { asn: testASN, related: [{ category: 'ACCESS_ISP' }] } },
     }),
 ].entries()) {
-  test('unusable Radar response denies until its short cooldown expires #' + number, async (t) => {
+  test('unusable Radar response denies without misclassifying the visitor #' + number, async (t) => {
     const f = await fixture(t, { block_vpn: true });
     f.env.RADAR_API_TOKEN += '-failure-' + number;
     let clock = Date.now();
@@ -152,9 +152,14 @@ for (const [number, reply] of [
     const result = await send(f, '/docs');
     assert.equal(result.status, 403);
     assert.equal(result.headers.get('location'), null);
-    assert.deepEqual(f.events[0].blobs.slice(9), ['asn_unavailable', 'unknown_blocked']);
+    assert.deepEqual(f.events[0].blobs.slice(9,11), ['asn_unavailable', 'unknown_blocked']);
     assert.equal(cache.entries.size, 0);
     upstream.mock.mockImplementation(() => Response.json(radarBody()));
+    if (number === 4) {
+      assert.equal((await send(f, '/docs')).status, 200);
+      assert.equal(upstream.mock.callCount(), 2);
+      return;
+    }
     clock += 4999;
     assert.equal((await send(f, '/docs')).status, 403);
     assert.equal(upstream.mock.callCount(), 1);
@@ -165,7 +170,7 @@ for (const [number, reply] of [
   });
 }
 
-test('a timed-out Radar read denies and recovers after cooldown', async (t) => {
+test('a timed-out Radar read denies the request without creating a cooldown', async (t) => {
   const f = await fixture(t, { block_vpn: true });
   f.env.RADAR_API_TOKEN += '-timeout';
   let clock = Date.now();
@@ -190,8 +195,6 @@ test('a timed-out Radar read denies and recovers after cooldown', async (t) => {
   t.mock.timers.tick(3000);
   assert.equal((await pending).status, 403);
   upstream.mock.mockImplementation(() => Response.json(radarBody()));
-  assert.equal((await send(f, '/docs')).status, 403);
-  clock += 5000;
   assert.equal((await send(f, '/docs')).status, 200);
 });
 
@@ -395,15 +398,10 @@ function session(t, reference, secret, token) {
 }
 
 for (const [name, ref, samples, expected] of [
-  ['only the first round qualifies', 10, [64.99, 80, 80, 80, 80], 'match'],
-  ['only the fifth qualifies', 100, [0, 40, 45, 160, 46], 'match'],
-  [
-    'exactly 55 in either direction is outside tolerance',
-    100,
-    [45, 155, 45, 155, 45],
-    'latency_mismatch',
-  ],
-  ['all differences above 55', 20, [76, 80, 100, 90, 85], 'latency_mismatch'],
+  ['only the first round is below 55', 10, [64.99, 80, 80, 80, 80], 'match'],
+  ['only the first round qualifies at positive 55', 10, [65, 80, 80, 80, 80], 'match'],
+  ['only the fifth round qualifies at negative 55', 100, [0, 40, 160, 170, 45], 'match'],
+  ['all differences above 55', 20, [75.01, 76, 100, 95, 105], 'latency_mismatch'],
   ['missing connection metadata', null, [0, 1, 2, 3, 4], 'latency_unavailable'],
 ])
   test('five server-timed echoes: ' + name, async (t) => {

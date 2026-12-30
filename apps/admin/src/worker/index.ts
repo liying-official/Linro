@@ -16,13 +16,15 @@ async function serveAsset(request: Request, env: AdminEnv, path: string): Promis
   // Cache only a successful Vite content-hashed bundle of the matching type.
   const extension = /^\/assets\/[\w.-]+-[\w-]{8,}\.(js|css)$/.exec(path)?.[1];
   const type = headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  const texture =
+    /^\/assets\/earth-(?:day|night)-[\w-]{8,}\.jpg$/.test(path) && type === 'image/jpeg';
   const bundle =
     extension === 'css'
       ? type === 'text/css'
       : extension === 'js' && (type === 'text/javascript' || type === 'application/javascript');
   headers.set(
     'Cache-Control',
-    response.status === 200 && bundle && !headers.has('set-cookie')
+    response.status === 200 && (bundle || texture) && !headers.has('set-cookie')
       ? 'private, max-age=31536000, immutable'
       : 'no-store',
   );

@@ -80,7 +80,11 @@ const EXTENSIONS = new Set([
   '.yaml',
 ]);
 const REQUIRED = [
+  'apps/admin/public/UI-Notices.txt',
+  'docs/licenses/UI-Notices.txt',
+  'docs/DESIGN.md',
   'migrations/0006_destination_hosts_and_archive.sql',
+  'migrations/0007_link_edit_version.sql',
   'tests/runtime/stats-disconnect-worker.ts',
   'tests/runtime/stats-disconnect.test.mjs',
   'apps/admin/src/worker/link-fields.ts',
@@ -185,7 +189,9 @@ export async function stageSource({ sourceRoot = ROOT, outputDir } = {}) {
         await collect(name + '/' + child);
       }
     } else if (stat.isFile()) {
-      const demoAsset = name.startsWith('docs/demo/assets/') && extname(name) === '.js';
+      const demoAsset =
+        name.startsWith('docs/demo/assets/') &&
+        (extname(name) === '.js' || extname(name) === '.jpg');
       if (!ROOT_FILES.includes(name) && !EXTENSIONS.has(extname(name)) && !demoAsset) return;
       const bytes = await readFile(full);
       entries.push({ name, bytes, hash: sha256(bytes), mode: stat.mode & 0o111 ? 0o755 : 0o644 });

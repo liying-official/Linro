@@ -15,9 +15,15 @@ interface FrameProps {
 export function AdminModal({ title, locale, pending, error, onClose, children }: FrameProps) {
   const ui = UI[locale];
   const panel = React.useRef<HTMLElement>(null);
+  const alert = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     focusDialog(panel.current);
   }, [title]);
+  React.useLayoutEffect(() => {
+    if (!error || pending || !alert.current) return;
+    alert.current.focus({ preventScroll: true });
+    panel.current?.scrollTo({ top: 0 });
+  }, [error, pending]);
   return (
     <div className="modal-overlay" onKeyDown={(event) => handleDialogKey(event, onClose)}>
       <section
@@ -42,7 +48,7 @@ export function AdminModal({ title, locale, pending, error, onClose, children }:
           </button>
         </div>
         {error && (
-          <div className="alert error" role="alert">
+          <div ref={alert} className="alert error" role="alert" tabIndex={-1}>
             {error}
           </div>
         )}

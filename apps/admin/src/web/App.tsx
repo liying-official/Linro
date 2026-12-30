@@ -2,6 +2,7 @@
 import React from 'react';
 import { VERSION } from '../../../../packages/shared/src/platform';
 import { AppController } from './AppController';
+import { permittedPage } from './navigation';
 import { isLocalHost, saveLocalToken, signOut } from './admin-session';
 import { DashboardShell } from './tailadmin/DashboardShell';
 import { Icon } from './components';
@@ -27,6 +28,25 @@ import { SettingsPage } from './pages/SettingsPage';
 import { LanguageSwitch, Login } from './login-component';
 import { isPage, type Page } from './models';
 
+const LazyMonitorPage = React.lazy(() =>
+  import('./pages/MonitorPage').then((module) => ({ default: module.MonitorPage })),
+);
+
+class MonitorBoundary extends React.Component<
+  { children: React.ReactNode; fallback: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 export class App extends AppController {
   private renderLinkTable(compact: boolean) {
     const s = this.state;
@@ -41,6 +61,17 @@ export class App extends AppController {
         canWrite={this.can('links:write')}
         canManage={this.canManageLink}
         onSelect={(selected) => this.setState({ selected })}
+        onClearFilters={
+          !compact && (s.searchQuery || s.filterDomain || s.filterStatus !== 'all')
+            ? () =>
+                this.setLinkFilters({
+                  q: '',
+                  searchQuery: '',
+                  filterDomain: '',
+                  filterStatus: 'all',
+                })
+            : undefined
+        }
         onEdit={(row) => this.openModal({ type: 'link', row })}
         onDelete={this.deleteLink}
         onCopy={(url) => void this.copy(url)}
@@ -90,6 +121,33 @@ export class App extends AppController {
             onApply={this.viewAnalytics}
             onDays={(days) => this.setState({ days, analytics: null }, () => void this.loadPage())}
           />
+        );
+      case 'monitor':
+        return (
+          <MonitorBoundary
+            fallback={
+              <div className="alert error" role="alert">
+                <p>
+                  {state.locale === 'zh-CN'
+                    ? '无法加载实时监控。'
+                    : 'The live monitor could not load.'}
+                </p>
+                <button type="button" onClick={() => location.reload()}>
+                  {this.ui().common.refresh}
+                </button>
+              </div>
+            }
+          >
+            <React.Suspense fallback={<p role="status">{this.ui().common.loading}</p>}>
+              <LazyMonitorPage
+                locale={state.locale}
+                demo={state.session?.auth_kind === 'demo'}
+                analyticsConfigured={state.session?.analytics_configured}
+                canReadLinks={this.can('links:read')}
+                onNavigate={(page) => void this.navigate(page)}
+              />
+            </React.Suspense>
+          </MonitorBoundary>
         );
       case 'tokens':
         return <TokensPage state={state} onRevoke={this.revokeToken} />;
@@ -239,15 +297,16 @@ export class App extends AppController {
       );
     const { page, session, pageLoading, mutationPending } = this.state;
     const ui = this.ui();
-    const nav: { page: Page; icon: string; scope?: string }[] = [
+    const nav: { page: Page; icon: string }[] = [
       { page: 'dashboard', icon: 'grid' },
       { page: 'links', icon: 'link' },
       { page: 'domains', icon: 'globe' },
       { page: 'analytics', icon: 'chart' },
+      { page: 'monitor', icon: 'radar' },
       { page: 'tokens', icon: 'key' },
-      { page: 'users', icon: 'users', scope: 'users:write' },
-      { page: 'audit', icon: 'audit', scope: 'audit:read' },
-      { page: 'settings', icon: 'settings', scope: 'settings:write' },
+      { page: 'users', icon: 'users' },
+      { page: 'audit', icon: 'audit' },
+      { page: 'settings', icon: 'settings' },
     ];
     return (
       <>
@@ -259,7 +318,7 @@ export class App extends AppController {
           email={String(session.user.email)}
           role={this.roleName(session.user.role)}
           navigation={nav
-            .filter((item) => !item.scope || this.can(item.scope))
+            .filter((item) => permittedPage(item.page, session.scopes) === item.page)
             .map((item) => ({
               id: item.page,
               label: this.pageLabel(item.page),
@@ -275,68 +334,70 @@ export class App extends AppController {
           }
           brandIcon={<Icon name="link" size={24} />}
         >
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">
-                {page === 'dashboard'
-                  ? ui.eyebrow.dashboard
-                  : `${ui.eyebrow.other} / ${this.pageLabel(page).toUpperCase()}`}
+          {page !== 'monitor' && (
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">
+                  {page === 'dashboard'
+                    ? ui.eyebrow.dashboard
+                    : `${ui.eyebrow.other} / ${this.pageLabel(page).toUpperCase()}`}
+                </div>
+                <h1>{this.pageLabel(page)}</h1>
+                <p>{this.pageDescription(page)}</p>
               </div>
-              <h1>{this.pageLabel(page)}</h1>
-              <p>{this.pageDescription(page)}</p>
+              <div className="heading-actions">
+                <button
+                  className="icon-button"
+                  title={ui.common.refresh}
+                  aria-label={ui.common.refresh}
+                  disabled={pageLoading}
+                  onClick={() => void this.loadPage()}
+                >
+                  <Icon name="refresh" />
+                </button>
+                {(page === 'links' || page === 'dashboard') && this.can('links:write') && (
+                  <button
+                    className="primary"
+                    disabled={!this.state.domains.length || pageLoading || mutationPending}
+                    onClick={() => this.openModal({ type: 'link' })}
+                  >
+                    <Icon name="plus" />
+                    {ui.topbar.createLink}
+                  </button>
+                )}
+                {page === 'domains' && this.can('domains:write') && (
+                  <button
+                    className="primary"
+                    disabled={mutationPending}
+                    onClick={() => this.openModal({ type: 'domain' })}
+                  >
+                    <Icon name="plus" />
+                    {ui.topbar.addDomain}
+                  </button>
+                )}
+                {page === 'users' && (
+                  <button
+                    className="primary"
+                    disabled={mutationPending}
+                    onClick={() => this.openModal({ type: 'user' })}
+                  >
+                    <Icon name="plus" />
+                    {ui.topbar.addUser}
+                  </button>
+                )}
+                {page === 'tokens' && (
+                  <button
+                    className="primary"
+                    disabled={mutationPending}
+                    onClick={() => this.openModal({ type: 'token' })}
+                  >
+                    <Icon name="plus" />
+                    {ui.topbar.createToken}
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="heading-actions">
-              <button
-                className="icon-button"
-                title={ui.common.refresh}
-                aria-label={ui.common.refresh}
-                disabled={pageLoading}
-                onClick={() => void this.loadPage()}
-              >
-                <Icon name="refresh" />
-              </button>
-              {(page === 'links' || page === 'dashboard') && this.can('links:write') && (
-                <button
-                  className="primary"
-                  disabled={!this.state.domains.length || pageLoading || mutationPending}
-                  onClick={() => this.openModal({ type: 'link' })}
-                >
-                  <Icon name="plus" />
-                  {ui.topbar.createLink}
-                </button>
-              )}
-              {page === 'domains' && this.can('domains:write') && (
-                <button
-                  className="primary"
-                  disabled={mutationPending}
-                  onClick={() => this.openModal({ type: 'domain' })}
-                >
-                  <Icon name="plus" />
-                  {ui.topbar.addDomain}
-                </button>
-              )}
-              {page === 'users' && (
-                <button
-                  className="primary"
-                  disabled={mutationPending}
-                  onClick={() => this.openModal({ type: 'user' })}
-                >
-                  <Icon name="plus" />
-                  {ui.topbar.addUser}
-                </button>
-              )}
-              {page === 'tokens' && (
-                <button
-                  className="primary"
-                  disabled={mutationPending}
-                  onClick={() => this.openModal({ type: 'token' })}
-                >
-                  <Icon name="plus" />
-                  {ui.topbar.createToken}
-                </button>
-              )}
-            </div>
-          </div>
+          )}
           {session.auth_kind === 'local' && (
             <div className="local-banner">{ui.topbar.localBanner}</div>
           )}

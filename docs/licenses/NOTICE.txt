@@ -15,4 +15,25 @@ Adapted AppLayout, AppSidebar, AppHeader, ComponentCard and EcommerceMetrics
 for Linro's existing bilingual controllers, permissions and sky-blue theme.
 The files under apps/admin/src/web/tailadmin retain the MIT license.
 Recharts replaces upstream chart dependencies; its MIT license is preserved
-in LICENSES/Recharts-MIT.txt. Other Linro files retain their existing licenses.
+in LICENSES/Recharts-MIT.txt. Globe.gl (https://github.com/vasturiano/globe.gl)
+powers the 3D live monitor globe; its MIT license is preserved in
+LICENSES/GlobeGL-MIT.txt. Other Linro files retain their existing licenses.
+
+
+Browser dependencies and assets
+The versioned package list and license texts for the Admin and demo bundles
+are in apps/admin/public/UI-Notices.txt, mirrored in docs/licenses/UI-Notices.txt.
+These include React, Recharts, dnd kit, React DayPicker, date-fns, Globe.gl,
+three-globe, Three.js, D3 modules, DOMPurify, es-toolkit and h3-js.
+The es-toolkit and h3-js NOTICE texts are included. DOMPurify is offered under
+MPL-2.0 OR Apache-2.0. Both upstream license texts are provided.
+Linro's Vite plugin removes runtime style injection from globe.gl,
+three-render-objects and float-tooltip. Tailwind CSS and the Vite core
+browser helper are credited separately in the same file.
+
+The day/night textures come from the three-globe 2.45.7 package, under
+example/img/earth-day.jpg and example/img/earth-night.jpg.
+The geographic reference data combines Cloudflare Status location labels
+and public-domain airport coordinates from OurAirports.
+See docs/SOURCES.md and docs/SOURCES.en-US.md for provenance, and
+docs/DESIGN.md for the distinction between dependencies and design references.

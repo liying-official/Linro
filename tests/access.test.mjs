@@ -56,6 +56,22 @@ test('JWKS outages are explicit 503s and an unknown kid does not cause repeated 
   for (let i = 0; i < 3; i++) await invalid(async () => verifyAccess(await signed({ iss: cacheIssuer }, { kid: 'unknown-' + i }), cacheIssuer, audience, fetcher));
   assert.equal(requests, 1);
 });
+test('overlapping Access reads do not share an unfinished key request', async () => {
+  const independentIssuer = 'https://parallel-keys-test.cloudflareaccess.com';
+  const token = await signed({ iss: independentIssuer });
+  const { promise: started, resolve: enter } = Promise.withResolvers();
+  const { promise: held, reject: disconnect } = Promise.withResolvers();
+  const first = verifyAccess(token, independentIssuer, audience, () => {
+    enter();
+    return held;
+  });
+  const failure = invalid(() => first, 503);
+  await started;
+  const independent = verifyAccess(token, independentIssuer, audience, fetchKeys);
+  disconnect(new Error('fixture transport closed'));
+  await failure;
+  assert.equal((await independent).sub, 'owner-subject');
+});
 test('production integration requires signed Access, checks CSRF and never trusts an email header', async t => {
   const originalFetch = globalThis.fetch; globalThis.fetch = fetchKeys; t.after(() => { globalThis.fetch = originalFetch; });
   const env = environment({ ENVIRONMENT: 'production', ADMIN_ORIGIN: 'https://admin.example.com', ACCESS_ISSUER: issuer, ACCESS_AUD: audience }); t.after(() => env.DB.close());

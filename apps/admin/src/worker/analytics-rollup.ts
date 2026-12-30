@@ -1,6 +1,10 @@
 import type { AdminEnv } from '../../../../packages/shared/src/platform.js';
 import { nowSeconds } from '../../../../packages/shared/src/http.js';
-import { analyticsConfigured, queryAnalytics } from './analytics-provider.js';
+import {
+  analyticsConfigured,
+  queryAnalytics,
+  type AnalyticsQueryState,
+} from './analytics-provider.js';
 
 const DAY = 86400;
 const WINDOW = 2 * DAY;
@@ -67,12 +71,18 @@ export async function rollup(env: AdminEnv): Promise<void> {
   const after = cursor.date
     ? ` AND (formatDateTime(timestamp, '%Y-%m-%d') > '${cursor.date}' OR (formatDateTime(timestamp, '%Y-%m-%d') = '${cursor.date}' AND index1 > '${cursor.link_id}'))`
     : '';
+  const state: AnalyticsQueryState = {};
   const rows = await queryAnalytics(
     env,
     `SELECT index1 AS link_id,formatDateTime(timestamp, '%Y-%m-%d') AS date,sum(_sample_interval * double1) AS clicks
     FROM ${env.ANALYTICS_DATASET} WHERE double1 > 0 AND timestamp >= toDateTime(${cursor.start}) AND timestamp < toDateTime(${cursor.end})${after}
     GROUP BY link_id,date ORDER BY date,link_id LIMIT 401 FORMAT JSON`,
+    undefined,
+    state,
   );
+  // A missing table has no archive snapshot to commit. Keep the checkpoint
+  // until a query actually runs against the configured dataset.
+  if (state.dataset === 'missing') return;
   if (rows.length > PAGE + 1) throw new Error('rollup_provider_limit_violation');
   const selected = rows.slice(0, PAGE);
   for (const row of selected) {
@@ -108,18 +118,17 @@ export async function rollup(env: AdminEnv): Promise<void> {
     ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at WHERE settings.value IS ?`,
     ).bind(next, done ? now : (mark?.updated_at ?? 0), mark?.value ?? null),
   ];
-  for (let i = 0; i < selected.length; i += 10) {
-    const group = selected.slice(i, i + 10);
-    const selects = group
-      .map(() => 'SELECT ? AS link_id, ? AS date, ? AS clicks')
-      .join(' UNION ALL ');
+  if (selected.length) {
+    // A JSON rowset avoids D1's five-term compound SELECT limit.
+    const values = selected.map((row) => [row.link_id, row.date, Number(row.clicks)]);
     statements.push(
       env.DB.prepare(
         `INSERT INTO daily_stats(link_id,date,clicks,updated_at)
-      SELECT v.link_id,v.date,v.clicks,? FROM (${selects}) v JOIN links l ON l.id=v.link_id WHERE ${owns}
+      SELECT l.id,json_extract(v.value,'$[1]'),json_extract(v.value,'$[2]'),?
+      FROM json_each(?) v JOIN links l ON l.id=json_extract(v.value,'$[0]') WHERE ${owns}
       ON CONFLICT(link_id,date) DO UPDATE SET clicks=excluded.clicks,updated_at=excluded.updated_at
       WHERE daily_stats.clicks <> excluded.clicks`,
-      ).bind(now, ...group.flatMap((r) => [r.link_id, r.date, Number(r.clicks)]), next),
+      ).bind(now, JSON.stringify(values), next),
     );
   }
   if (done) {

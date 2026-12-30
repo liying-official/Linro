@@ -184,7 +184,7 @@ test('failed refresh preserves a successful write and read retries cannot replay
 test('dashboard skips stats when canceled after recent links and otherwise requests the reduced view', async () => {
   const links = deferred();
   const { app, calls } = webController({
-    state: { page: 'dashboard' },
+    state: { page: 'dashboard', session: { scopes: ['analytics:read'] } },
     request: (path) => (path.startsWith('/links?') ? links.promise : {}),
   });
   const old = app.loadPage();
@@ -196,4 +196,8 @@ test('dashboard skips stats when canceled after recent links and otherwise reque
   await app.navigate('dashboard', false);
   await settled();
   assert.ok(calls.some(([path]) => path === '/stats?days=7&view=dashboard'));
+  const readCount = calls.filter(([path]) => path.startsWith('/stats')).length;
+  app.state.session.scopes = [];
+  await app.loadPage();
+  assert.equal(calls.filter(([path]) => path.startsWith('/stats')).length, readCount);
 });

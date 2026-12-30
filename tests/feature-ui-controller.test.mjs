@@ -5,6 +5,44 @@ import { readFileSync } from 'node:fs';
 import { SQLiteD1 } from './harness.mjs';
 import { migrationStatements } from './runtime/migrations.mjs';
 import { webController } from './web-controller.mjs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+
+test('the current domain and exact expiry survive editing with a stale directory', async () => {
+  const { module } = webController();
+  const { LinkForm } = module('link-form.tsx');
+  const row = { id: 'link', version: 1, domain_id: 'current', hostname: 'current.example.org',
+    expires_at: 1924992059, geo_rules: [] };
+  const html = renderToStaticMarkup(createElement(LinkForm, {
+    row, locale: 'en', responseMode: 'redirect', domains: [{id:'older',hostname:'older.example.org'}],
+    onModeChange() {}, onSubmit() {},
+  }));
+  assert.match(html, /<option value="current" selected="">current\.example\.org<\/option>/);
+  const expires_at = module('view-format.ts').localDateTime(row.expires_at);
+  assert.match(expires_at, /:59$/);
+  const c = controller('submitLink', [], row);
+  await c.submitLink(event({ domain_id: row.domain_id, expires_at }));
+  assert.equal(c.calls[0][2].expires_at, row.expires_at);
+});
+
+test('ambiguous password protection cannot be dropped by a CSV or JSON import', async () => {
+  const { module } = webController();
+  const { parseImportFile, planImport } = module('link-transfer.ts');
+  const domains = [{ id: 'd', hostname: 'go.example.com' }];
+  for (const marker of ['TRUE', 'True', ' true ', 'unknown', '  ']) {
+    const rows = parseImportFile('target_url,password_protected\nhttps://example.org/,' + marker, 'links.csv', 'en');
+    assert.throws(() => planImport(rows, domains, 'd', 'en'), /password/);
+  }
+  for (const marker of [null, 2, {}, 'unrecognized']) {
+    const c = controller('submitImport', [
+      ...Array.from({length:10}, () => ({target_url:'https://example.org/'})),
+      {target_url:'https://example.org/',password_protected:marker},
+    ]);
+    await c.submitImport(event());
+    assert.equal(c.calls.length, 0);
+    assert.match(c.state.modalError, /11.*password_protected/);
+  }
+});
 function controller(method, rows = [], existing = null) {
   const { app, calls } = webController({ state: { page: 'tokens', modal: method === 'submitImport' ? { type: 'import' } : { type: 'link', row: existing }, importRows: rows, domains: [{id: 'domain', hostname: 'go.example.com'}] } });
   app.calls = calls;

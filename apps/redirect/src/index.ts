@@ -18,7 +18,12 @@ import { sha256 } from '../../../packages/shared/src/crypto.js';
 import { errorResponse, HttpError, nowSeconds, secure } from '../../../packages/shared/src/http.js';
 import { MAX_URL_CHARS } from '../../../packages/shared/src/limits.js';
 import { lookupRedirect } from '../../../packages/shared/src/redirect-cache.js';
-import { chooseGeoTarget, storedGeoRules } from '../../../packages/shared/src/geo.js';
+import {
+  chooseGeoTarget,
+  cloudflareColo,
+  coordinates,
+  storedGeoRules,
+} from '../../../packages/shared/src/geo.js';
 import {
   hasUnlockCookie,
   issueUnlockCookie,
@@ -106,7 +111,20 @@ function record(
   }
   try {
     observation ??= observeBrowser(request);
-    const cf = (request as Request & { cf?: { country?: string } }).cf;
+    const cf = (
+      request as Request & {
+        cf?: {
+          country?: string;
+          city?: string;
+          colo?: string;
+          latitude?: string | number | null;
+          longitude?: string | number | null;
+        };
+      }
+    ).cf;
+    const location = coordinates(cf?.latitude, cf?.longitude);
+    const city = typeof cf?.city === 'string' ? cf.city.slice(0, 64) : '';
+    const colo = cloudflareColo(cf?.colo);
     const dimensions = visitorDimensions(request, env);
     let referrer = '';
     try {
@@ -128,31 +146,36 @@ function record(
               ? 'Safari'
               : 'other';
     // writeDataPoint is synchronous and non-blocking; it is NOT a Promise.
-    env.ANALYTICS.writeDataPoint({
-      indexes: [link.id],
-      blobs: [
-        link.hostname ?? '',
-        link.slug,
-        cf?.country ?? 'XX',
-        referrer,
-        agent,
-        dimensions.timezone,
-        dimensions.device,
-        link.response_mode,
-        observation.browserTimezone,
-        observation.reason,
-        event,
-      ],
-      doubles: [
-        event === 'success' ? 1 : 0,
-        event === 'success' ? (link.response_mode === 'text' ? 200 : link.redirect_code) : 403,
-        observation.suspected ? 1 : 0,
-        event === 'vpn_blocked' ? 1 : 0,
-        event === 'unknown_blocked' && observation.reason === 'unknown' ? 1 : 0,
-        event === 'success' && observation.reason === 'unknown' ? 1 : 0,
-        observation.tor ? 1 : 0,
-      ],
-    });
+    // Event identity also covers visits without coordinates or edge metadata.
+    const blobs = [
+      link.hostname ?? '',
+      link.slug,
+      cf?.country ?? 'XX',
+      referrer,
+      agent,
+      dimensions.timezone,
+      dimensions.device,
+      link.response_mode,
+      observation.browserTimezone,
+      observation.reason,
+      event,
+      city,
+      colo,
+      crypto.randomUUID(),
+    ];
+    const doubles = [
+      event === 'success' ? 1 : 0,
+      event === 'success' ? (link.response_mode === 'text' ? 200 : link.redirect_code) : 403,
+      observation.suspected ? 1 : 0,
+      event === 'vpn_blocked' ? 1 : 0,
+      event === 'unknown_blocked' && observation.reason === 'unknown' ? 1 : 0,
+      event === 'success' && observation.reason === 'unknown' ? 1 : 0,
+      observation.tor ? 1 : 0,
+      location?.lat ?? 0,
+      location?.lon ?? 0,
+      location ? 1 : 0,
+    ];
+    env.ANALYTICS.writeDataPoint({ indexes: [link.id], blobs, doubles });
   } catch {
     console.warn(JSON.stringify({ event: 'analytics_write_failed' }));
   }

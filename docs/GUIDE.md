@@ -18,7 +18,7 @@ Linro 像一间小店：**Admin Worker** 是只给成员使用的柜台，**Redi
 | Secret | 放在 Worker 秘密存储里的密钥；不要写入公开配置、网页或 Git |
 | 迁移 migration | 按顺序给数据库补表、字段和索引；保留数据升级时使用 |
 
-当前应用版本是 **v1.0.2**，管理 API 仍是 `/Linro/v1`。API 的 `v1` 与应用补丁版本不是同一个编号。源码里有 0001–0006 六份数据库迁移，是否要执行某一份取决于数据库迁移账本。[版本兼容说明](PROTOCOL-v1.0.2.md)
+当前应用版本是 **v1.0.2**，管理 API 仍是 `/Linro/v1`。API 的 `v1` 与应用补丁版本不是同一个编号。源码里有 0001–0007 七份数据库迁移，是否要执行某一份取决于数据库迁移账本。[版本兼容说明](PROTOCOL-v1.0.2.md)
 
 <a id="local"></a>
 
@@ -38,7 +38,7 @@ npm ci
 npm run toolchain:versions
 ```
 
-版本应显示 `linro 1.0.2`。`npm ci` 按随包锁文件安装，不要为了处理安装错误而删除 `package-lock.json`。项目锁定 Wrangler **4.132.0**；`toolchain:versions` 会列出 Wrangler、Miniflare 和 workerd 等实际使用的工具版本。
+版本应显示 `linro 1.0.2`。`npm ci` 按随包锁文件安装，不要为了处理安装错误而删除 `package-lock.json`。项目锁定 Wrangler **4.172.1**。`toolchain:versions` 会列出 Wrangler、Miniflare 和 workerd 等实际使用的工具版本。
 
 ### 2.2 准备本地数据并启动
 
@@ -214,6 +214,7 @@ npx wrangler d1 migrations list DB --remote --config apps/admin/wrangler.jsonc
 | `0004_browser_checks.sql` | 单链 `block_vpn` 开关 |
 | `0005_link_kv_cache.sql` | 每条链接自己的 KV 时长 |
 | `0006_destination_hosts_and_archive.sql` | 目标主机索引、冲突约束和日归档排序索引 |
+| `0007_link_edit_version.sql` | 直接维护链接规则时同步递增编辑版本，防止旧表单覆盖 |
 
 迁移失败就停下来处理原因，不删除账本或跳过失败项。`npm run deploy` **不自动创建数据库，也不自动执行迁移**。
 
@@ -278,6 +279,8 @@ node scripts/smoke.mjs --short-url https://go.example.com/docs --expected-locati
 
 短码允许 1–64 个 ASCII 字母、数字、`_` 和 `-`。`health`、`cdn-cgi` 和 `__Linro_` 前缀保留，判断保留项时忽略大小写；`Linro` 可以作为业务短码。
 
+**编辑提示**　到期时间使用浏览器本地时间。空值首次在日历选日时默认当天 23:59:59，点击“应用”才写回。地区规则可用拖动手柄或键盘排序。校验失败时先看字段旁的提示，若保存发生版本冲突，重新载入并比较后再提交。
+
 ### 5.2 谁能读，谁能改？
 
 | 能力 | Viewer | Editor | Admin | Owner |
@@ -333,9 +336,11 @@ node scripts/smoke.mjs --short-url https://go.example.com/docs --expected-locati
 npx wrangler secret put RADAR_API_TOKEN --config apps/redirect/wrangler.jsonc
 ```
 
-该策略只接受 Radar 分类 `ACCESS_ISP` 或 `ORGANIZATION` 的 ASN。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差严格小于 55 ms 才通过；恰好 55 ms 不算通过。缺失时区、分类、RTT 或有效证明也可能被拒绝。它是严格的可选启发式策略，**不保证准确识别所有 VPN**；企业、校园网络、繁忙设备或排队也可能失败。
+该策略只接受 Radar 分类 `ACCESS_ISP` 或 `ORGANIZATION` 的 ASN。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差小于或等于 55 ms 时通过。缺失时区、分类、RTT 或有效证明也可能被拒绝。它是严格的可选启发式策略，**不保证准确识别所有 VPN**；企业、校园网络、繁忙设备或排队也可能失败。
 
 挑战和证明最长 120 秒，签发证明不会续期；它们绑定链接规则、主机、查询和网络上下文。源码没有服务端一次性消费表，不能承诺绝对防重放。无 JavaScript、Cookie 被禁用、网络变化或过期会阻止流程。HEAD 在只有全局采集时可以跳过采集；单链阻止开启且无证明时返回 403。
+
+边缘缓存将已分类结果保存至多 24 小时，未分类结果至多 5 分钟。五轮测量共用一次 WebSocket 升级，轮次之间共四次等待。测量阶段最多 30 秒，并受原挑战剩余有效期限制。
 
 ### 6.3 KV：辅助缓存，不是数据库替身
 
@@ -365,11 +370,31 @@ npm run preflight
 
 统计中的“点击”是最终获准的业务 GET 的采样加权值，**不是独立访客数**。HEAD、密码提交和浏览器检查中间步骤不记成功点击。事件不保存原始 IP、完整 User-Agent、目标 URL、正文、Cookie 或密码；来源只取主机名。
 
-仪表盘用 `view=dashboard`，只查趋势和总数；完整统计查多个维度，最多两路并发，整组有 **10 秒上游时限**。同实例的相同成功结果最多复用 15 秒，请求仍检查权限和 `link_ids`。`available:false` 表示未配置，不是零访问；查询错误也不能当作零。
+仪表盘用 `view=dashboard`，只查趋势和总数；完整统计通常使用 7 条数据查询，最多两路并发，整组有 **10 秒上游时限**。同实例的相同成功结果最多复用 15 秒，请求仍检查权限和 `link_ids`。`available:false` 表示未配置，不是零访问；查询错误也不能当作零。
 
 浏览器时区与 IP 时区分开存储：`blob6` 是 IP 参考时区，`blob9` 是浏览器时区；`blob7` 是设备分类。默认设备为 `none`。只有确认平台可信地产生并覆盖 `CF-Device-Type` 时，才打开 `cloudflare_device_type_enabled`；`mobile/tablet` 映射为 `mobile`，`desktop` 映射为 `pc`。
 
+新数据集尚未收到写入时，服务端会识别明确的缺表结果。部分表级诊断还会用 `SHOW TABLES` 确认。确认缺表时统计显示为空，归档暂不推进水位。鉴权、查询和网络错误应单独处理。
+
 归档开关 `analytics_rollup_enabled` 默认 true，但只有统计启用时才实际启用 Cron。默认每 15 分钟运行，允许 5 / 15 / 30 / 60 / 360 / 1440 分钟；默认每 6 小时重算已完成窗口。首次从最近两个完整 UTC 日开始，后续按水位追赶；每批最多 400 个链接/日期组合，计数变化才更新。归档只保留每日点击，没有完整维度，也不是查询失败时自动替代实时统计的后备系统。
+
+<a id="live-monitor"></a>
+
+#### 实时监控与预览
+
+在具有 `analytics:read` 权限的会话中打开“实时监控”。默认查看最近 60 分钟，可以改为 15 或 30 分钟，也可以按域名和短码筛选。页面在前台且未暂停时，正常每 20 秒查询一次。数据可能因采样、写入延迟或缓存而滞后。
+
+| 页面内容 | 读法 |
+| --- | --- |
+| 请求量、地区和脉冲 | 按采样权重估算。脉冲展示最近 30 个完整秒，请求量包含已记录的成功和策略拒绝事件。 |
+| 访问列表 | 每次最多读取 100 条样本，列表最多保留 60 条。样本条数不能当作每秒请求数。 |
+| 地球连线 | 需要可用的访问位置与边缘参考位置。机场坐标只用于地图定位。缺少位置仍可查看记录，无 WebGL 2 时仍可查看列表和图表。 |
+
+选择一条可定位记录时，地球暂时停转，随后按原设置自动恢复。暂停更新时列表自动滚动按钮会禁用，恢复后沿用之前的选择。系统开启减少动效时仍能手动缩放。
+
+未配置统计时，页面根据会话信息预留提示位置。实时接口确认未配置后，可以手动开启本地预览。预览使用模拟数据，不会写入真实统计。身份或权限错误不会开启预览。
+
+在“详情与数据源”中也可以接入自行提供的同源 Fetch、SSE 或 WebSocket 路径。默认示例路径需要自己实现。暂停期间，SSE 和 WebSocket 会暂存最多 1,000 条到达的记录，超过容量后从最早的记录开始覆盖，恢复后会提示丢弃数量。详见 [API 参考](API.md) 与[统计隐私](SECURITY.md#analytics-data)。
 
 ### 6.5 限流与资源使用
 
@@ -443,7 +468,7 @@ npm run db:migrate
 npx wrangler d1 migrations list DB --remote --config apps/admin/wrangler.jsonc
 ```
 
-数据库已有 0001–0006 时没有新增迁移要执行；较早数据库补缺失项。**不能据版本号推断**实际迁移状态。以下只读 SQL 可帮助核对：
+已有 0001–0006 的数据库还需应用 0007。迁移只更新触发器，保留存量链接。**不能据版本号推断**实际迁移状态。以下只读 SQL 可帮助核对：
 
 ```bash
 npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command "SELECT name FROM d1_migrations ORDER BY id;"
@@ -460,7 +485,7 @@ npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command
 
 检查两个 Worker 的实际版本、流量、绑定及域名，并验证已有应用令牌、密码短链和浏览器检查。v1.0.2 继续使用 v1.0.1 的 API、令牌哈希、Cookie 名称和兼容键。旧 RTT 回执及 VPN 通行证明失效，重新打开短链可开始新挑战。
 
-需要精确分版本上线时，可使用 Wrangler 的版本上传与切流功能；先记录每个 Worker 返回的 UUID，并按[官方版本部署说明](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/)核对绑定和配置。不要把 `--keep-vars` 当作保留所有配置的承诺。
+需要精确分版本上线时，可使用 Wrangler 的版本上传与切流功能；先记录每个 Worker 返回的 UUID，并按[官方版本部署说明](https://developers.cloudflare.com/workers/versions-and-deployments/)核对绑定和配置。不要把 `--keep-vars` 当作保留所有配置的承诺。
 
 若部署已成功但探活失败，先查 DNS、TLS、域名绑定和版本，再单独运行 `npm run verify:deployment`。它不做自动重部署，也不关闭证书校验。确需回滚时，先确认旧代码仍兼容当前数据和密钥，再把两个 Worker 切回已记录版本；不要用旧备份直接覆盖升级后的新增业务数据。
 

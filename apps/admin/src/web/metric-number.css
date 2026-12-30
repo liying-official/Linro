@@ -1,0 +1,39 @@
+.metric-number {
+  display: inline-block;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* Keep the normal type size until a long value would outgrow a narrow card. */
+.metric:has(.metric-number) {
+  container-type: inline-size;
+}
+.metric .metric-number {
+  font-size: clamp(0.625em, calc(150cqi / attr(data-columns type(<integer>))), 1em);
+}
+.metric .metric-number__reels {
+  max-width: 100cqi;
+}
+.metric-number__reels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: max-content;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(transparent, currentColor 12%, currentColor 88%, transparent);
+}
+.metric-number__leading {
+  display: grid;
+}
+.metric-number__leading > span {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.metric-number__reels [data-strip]::before {
+  content: attr(data-strip);
+  white-space: pre;
+}

@@ -159,9 +159,9 @@ const config :Workerd.Config = (services = [
               for (const res of held) res.end('{"data":[]}');
               await until(
                 () => events.includes('/result/200'),
-                'The control did not complete all eight queries.',
+                'The control did not complete all seven queries.',
               );
-              assert.equal(calls.length, 8);
+              assert.equal(calls.length, 7);
               assert.equal(closed, 0);
               assert.ok(!events.includes('/signal'));
               if (!disconnect)

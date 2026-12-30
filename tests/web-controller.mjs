@@ -37,7 +37,7 @@ export function webController({ state = {}, request, download = () => {} } = {})
     run(
       exports,
       (name) => {
-        if (!name.startsWith('.')) return require(name);
+        if (!name.startsWith('.') || name.endsWith('.json')) return require(name);
         const base = new URL(name.replace(/\.js$/, ''), url);
         try {
           return load(new URL(base.href + '.ts'));

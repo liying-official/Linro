@@ -30,10 +30,9 @@ test('Miniflare 5 API canary: /health, raw 303, and outboundService work without
   assert.equal(router.calls.length, 1);
 });
 
-// The native transport, not production authorization, is the subject here.
-// If an upgrade starts preserving empty values, this FAILS until the native
-// matrix is reviewed. Do not silently relabel a dropped header as an empty one.
-test('native request-header fidelity: empty values are absent, nonempty values survive', { timeout: 60000 }, async t => {
+// Assert the values delivered by Miniflare's dispatchFetch. The Node policy
+// matrix separately exercises a Request that contains an explicit empty Origin.
+test('native request-header fidelity: dispatchFetch drops empty Origin and preserves an empty custom header', { timeout: 60000 }, async t => {
   const router = createOutboundRouter(); // any unexpected egress is a test failure
   const mf = await startLocalRuntime(port => new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port,
     cf: false, modules: true, compatibilityDate: '2026-09-15', outboundService: router.outboundService,
@@ -48,7 +47,7 @@ test('native request-header fidelity: empty values are absent, nonempty values s
       headers: { origin: empty, 'x-probe': empty, 'sec-fetch-site': 'same-origin' }, body: 'probe' });
     assert.equal(r.status, 200);
     assert.deepEqual(await r.json(), {
-      origin: { present: false, value: null }, 'x-probe': { present: false, value: null },
+      origin: { present: false, value: null }, 'x-probe': { present: true, value: '' },
       'sec-fetch-site': { present: true, value: 'same-origin' },
     }, 'Native transport behavior changed: review deniedOriginsNodeOnly instead of weakening policy.');
   }

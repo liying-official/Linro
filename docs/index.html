@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#e7f4f8">
 <title>Linro v1.0.2 · 使用手册 / Handbook</title>
-<!-- Generated from the repository Markdown. Rebuild: npm run build:docs. Source digest: d3c31b7b8c9cfc1b5959b9f3e747a9baf92590157fad458cbadbe8c4176e72a9 -->
+<!-- Generated from the repository Markdown. Rebuild: npm run build:docs. Source digest: efb454f7aebcaee268e57aaece2c27c8d9c3ac14ff66cca03c0da57e32c8f08d -->
 <style>:root {
   color-scheme: light;
   --ink: #173d4a;
@@ -517,21 +517,25 @@ mark {
 <a class="skip-link" href="#content">跳到正文 / Skip to content</a>
 <header class="topbar"><a class="brand" href="#zh-readme">Linro <span>v1.0.2</span></a><span id="book-label">使用手册</span><div class="top-actions"><button id="language-button" type="button" aria-label="Switch to English">English</button><button id="print-button" type="button">打印本页</button></div></header>
 <div class="book-layout"><aside class="sidebar"><div class="search-box"><label for="search" id="search-label">搜索全部文档</label><input id="search" type="search" placeholder="试试：密码、部署、API" autocomplete="off"><p id="search-status" role="status" aria-live="polite"></p></div><nav id="book-navigation" aria-label="文档目录 / Documents"><a href="#zh-readme" data-nav-language="zh" data-nav-page="readme">先认识 Linro</a>
+<a href="#zh-changelog" data-nav-language="zh" data-nav-page="changelog">更新摘要</a>
 <a href="#zh-guide" data-nav-language="zh" data-nav-page="guide">安装与使用</a>
 <a href="#zh-api" data-nav-language="zh" data-nav-page="api">API 参考</a>
 <a href="#zh-security" data-nav-language="zh" data-nav-page="security">安全与隐私</a>
 <a href="#zh-retention" data-nav-language="zh" data-nav-page="retention">数据保留与清理</a>
 <a href="#zh-demo" data-nav-language="zh" data-nav-page="demo">静态演示</a>
+<a href="#zh-design" data-nav-language="zh" data-nav-page="design">界面与交互</a>
 <a href="#zh-protocol" data-nav-language="zh" data-nav-page="protocol">版本与协议</a>
 <a href="#zh-release" data-nav-language="zh" data-nav-page="release">维护与发布</a>
 <a href="#zh-sources" data-nav-language="zh" data-nav-page="sources">源码导航</a>
 <a href="#zh-licensing" data-nav-language="zh" data-nav-page="licensing">许可证说明</a>
 <a href="#en-readme" data-nav-language="en" data-nav-page="readme">Meet Linro</a>
+<a href="#en-changelog" data-nav-language="en" data-nav-page="changelog">Release highlights</a>
 <a href="#en-guide" data-nav-language="en" data-nav-page="guide">Install and use</a>
 <a href="#en-api" data-nav-language="en" data-nav-page="api">API reference</a>
 <a href="#en-security" data-nav-language="en" data-nav-page="security">Security and privacy</a>
 <a href="#en-retention" data-nav-language="en" data-nav-page="retention">Data retention</a>
 <a href="#en-demo" data-nav-language="en" data-nav-page="demo">Static demo</a>
+<a href="#en-design" data-nav-language="en" data-nav-page="design">Interface design</a>
 <a href="#en-protocol" data-nav-language="en" data-nav-page="protocol">Version and protocol</a>
 <a href="#en-release" data-nav-language="en" data-nav-page="release">Maintain and release</a>
 <a href="#en-sources" data-nav-language="en" data-nav-page="sources">Source map</a>
@@ -541,17 +545,25 @@ mark {
 <details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-readme-可以做什么">可以做什么？</a></li><li class="depth-2"><a href="#zh-readme-先选一条入门路线">先选一条入门路线</a></li><li class="depth-2"><a href="#zh-readme-它是怎么工作的">它是怎么工作的？</a></li><li class="depth-2"><a href="#zh-readme-文档入口">文档入口</a></li><li class="depth-2"><a href="#zh-readme-参与项目">参与项目</a></li><li class="depth-2"><a href="#zh-readme-许可证">许可证</a></li></ol></details>
 <h1 id="zh-readme--linro">🔗 Linro<a class="heading-link" href="#zh-readme--linro" aria-label="本节链接">#</a></h1>
 <p><strong>给长网址做一个好记的入口，用自己的域名管理它。</strong></p>
-<p>当前版本：<strong>v1.0.2</strong> · <a href="#en-readme">English</a></p>
+<p>当前版本 <strong>v1.0.2</strong> · <a href="#en-readme">English</a> · <a href="#zh-changelog">更新摘要</a> · <a href="https://liying-official.github.io/Linro/demo/">在线演示</a></p>
 <p>例如，把 <code>https://www.example.org/a/long/page</code> 变成 <code>https://go.example.com/welcome</code>。以后目标网页搬家，只要在后台修改目标，已经发出去的短链接就能继续使用。</p>
 <p>Linro 是开源的短链接管理工具，运行在你的 Cloudflare 账户里。它有中文和英文界面，适合个人或共享工作区的团队。你不用维护传统服务器，但仍需要配置 Cloudflare、域名和登录权限。</p>
 <h2 id="zh-readme-可以做什么">可以做什么？<a class="heading-link" href="#zh-readme-可以做什么" aria-label="本节链接">#</a></h2>
 <ul>
-<li><strong>管理多个短链域名。</strong> 配置支持 1–50 个公开域名；每个域名可以独立使用相同短码。</li>
-<li><strong>控制链接怎么打开。</strong> 选择跳转状态码、按地区选择目标，也可以直接显示纯文本。</li>
-<li><strong>给公开访问加规则。</strong> 设置密码、到期时间、启停状态、授权请求次数上限，以及可选的浏览器检查。</li>
-<li><strong>和团队一起维护。</strong> 四种角色控制操作权限；应用令牌让脚本自动管理链接。</li>
-<li><strong>整理已有链接。</strong> 使用 JSON / CSV 导入导出、批量操作和审计记录。</li>
-<li><strong>按需加功能。</strong> 访问统计、KV 缓存和浏览器时区采集默认不启用，基础部署先保持简单。</li>
+<li><p><strong>管理多个短链域名。</strong> 配置支持 1–50 个公开域名；每个域名可以独立使用相同短码。</p>
+</li>
+<li><p><strong>控制链接怎么打开。</strong> 选择跳转状态码、按地区选择目标，也可以直接显示纯文本。</p>
+</li>
+<li><p><strong>给公开访问加规则。</strong> 设置密码、到期时间、启停状态、授权请求次数上限，以及可选的浏览器检查。</p>
+</li>
+<li><p><strong>和团队一起维护。</strong> 四种角色控制操作权限；应用令牌让脚本自动管理链接。</p>
+</li>
+<li><p><strong>编辑与整理。</strong> 支持键盘和触控调整地区规则顺序，可用日历设置到期时间。 使用 JSON / CSV 导入导出、批量操作和审计记录。</p>
+</li>
+<li><p><strong>查看实时监控。</strong> 分开查看请求量估算和访问样本，在地球上定位具备地理数据的记录。没有启用统计时可手动进入本地预览。</p>
+</li>
+<li><p><strong>按需加功能。</strong> 访问统计、KV 缓存和浏览器时区采集默认不启用，基础部署先保持简单。</p>
+</li>
 </ul>
 <blockquote>
 <p>这是一个<strong>共享工作区</strong>。有读取权限的成员能看到工作区中的链接目标和纯文本内容。公开链接的密码保护不会把这些内容藏起来，也不提供成员之间的数据隔离。<a href="#zh-security">了解权限与安全边界</a></p>
@@ -582,9 +594,8 @@ mark {
 </tr>
 </tbody></table>
 </div>
-<p>GitHub 会把仓库中的 HTML 当作源码显示。在线演示需要仓库维护者启用 GitHub Pages；本地查看方式见<a href="#zh-demo">演示说明</a>。离线手册可以直接用浏览器打开 <code>docs/index.html</code>，支持语言切换、搜索和打印。</p>
+<p>GitHub Pages 提供<a href="https://liying-official.github.io/Linro/">在线手册</a>和<a href="#zh-demo">静态演示</a>。下载完整源码后可直接打开 <code>docs/index.html</code> 离线阅读、切换语言、搜索和打印。文档里的业务域名、邮箱和资源 ID 均为示例。</p>
 <h2 id="zh-readme-它是怎么工作的">它是怎么工作的？<a class="heading-link" href="#zh-readme-它是怎么工作的" aria-label="本节链接">#</a></h2>
-<p>把它想成一间有前台和资料柜的小店：</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -630,7 +641,7 @@ mark {
 </tr>
 <tr>
 <td><a href="#zh-api">API 参考</a></td>
-<td>让脚本接入时，具体该发送什么请求</td>
+<td>26 个管理方法与路径组合、权限及访客协议</td>
 </tr>
 <tr>
 <td><a href="#zh-security">安全说明</a></td>
@@ -656,9 +667,24 @@ mark {
 </div>
 <h2 id="zh-readme-参与项目">参与项目<a class="heading-link" href="#zh-readme-参与项目" aria-label="本节链接">#</a></h2>
 <p>问题和建议请说明版本、你想完成的操作、实际结果，以及已脱敏的错误信息。不要在公开 Issue 中贴密码、令牌、真实业务数据或数据库备份。安全问题请按<a href="#zh-security-reporting">私密报告说明</a>处理。</p>
-<p>项目使用 React、TypeScript、Vite 和 Tailwind CSS 构建管理界面，并使用 TailAdmin 与 Recharts 的相关开源内容。</p>
+<p>项目使用 React、TypeScript、Vite 和 Tailwind CSS 构建管理界面，并使用 TailAdmin、Recharts 与 Globe.gl 的相关开源内容。</p>
 <h2 id="zh-readme-许可证">许可证<a class="heading-link" href="#zh-readme-许可证" aria-label="本节链接">#</a></h2>
-<p>Linro 采用 <strong><a href="./licenses/LICENSE.txt">AGPL-3.0-only</a></strong>。对外提供修改后的网络服务时，请阅读<a href="#zh-licensing">许可证与对应源码说明</a>，并提供适用条款要求的源码。第三方署名见 <a href="./licenses/NOTICE.txt">NOTICE</a>，MIT 通知见 <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a> 和 <a href="./licenses/Recharts-MIT.txt">Recharts</a>。</p>
+<p>Linro 采用 <strong><a href="./licenses/LICENSE.txt">AGPL-3.0-only</a></strong>。对外提供修改后的网络服务时，请阅读<a href="#zh-licensing">许可证与对应源码说明</a>，并提供适用条款要求的源码。第三方署名见 <a href="./licenses/NOTICE.txt">NOTICE</a>，许可通知见 <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a>、<a href="./licenses/Recharts-MIT.txt">Recharts</a>、<a href="./licenses/GlobeGL-MIT.txt">Globe.gl</a> 和 <a href="./licenses/UI-Notices.txt">浏览器依赖及附加通知</a>。管理界面沿用 <a href="#zh-design">Linro 设计规范</a>。</p>
+</article>
+<article id="zh-changelog" data-page="changelog" data-language="zh" lang="zh-CN" aria-label="更新摘要">
+<p class="source-link"><a href="CHANGELOG.md">查看 Markdown 原文</a></p>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-changelog-v102">v1.0.2</a></li></ol></details>
+<h1 id="zh-changelog-linro-更新摘要">Linro 更新摘要<a class="heading-link" href="#zh-changelog-linro-更新摘要" aria-label="本节链接">#</a></h1>
+<p><a href="#en-changelog">English</a> · <a href="#zh-guide">使用指南</a> · <a href="#zh-guide-upgrade">升级步骤</a></p>
+<h2 id="zh-changelog-v102">v1.0.2<a class="heading-link" href="#zh-changelog-v102" aria-label="本节链接">#</a></h2>
+<ul>
+<li><strong>短链管理</strong>　编辑冲突会提示重新加载。批量导入按批次校验，密码保护和次数限制继续由服务端执行。</li>
+<li><strong>访客检查</strong>　可选的 VPN 规则结合时区、Radar 网络分类和服务端计时。一条 WebSocket 完成全部五轮挑战，其中至少一轮绝对差不超过 55 毫秒才满足延迟条件。</li>
+<li><strong>访问统计</strong>　实时监控区分请求量估算和访问样本。地图只绘制坐标可用的连接，其他样本仍可在列表查看。每日归档可单独关闭。</li>
+<li><strong>界面</strong>　增加日期选择、地区规则排序和减少动效支持，改善大字号页头、手机操作与监控工具栏的稳定性。</li>
+<li><strong>部署与文档</strong>　更新中英文手册、静态演示、依赖锁文件和第三方许可通知。</li>
+</ul>
+<p><strong>升级前</strong>　备份 D1，保留原有资源和密钥，核对 <code>0001</code> 至 <code>0007</code> 并补齐待执行的迁移。管理 API 仍为 <code>/Linro/v1</code>。已有的旧版 VPN 证明需重新获取。详见<a href="#zh-protocol">版本与协议</a>。</p>
 </article>
 <article id="zh-guide" data-page="guide" data-language="zh" lang="zh-CN" aria-label="安装与使用">
 <p class="source-link"><a href="GUIDE.md">查看 Markdown 原文</a></p>
@@ -705,7 +731,7 @@ mark {
 </tr>
 </tbody></table>
 </div>
-<p>当前应用版本是 <strong>v1.0.2</strong>，管理 API 仍是 <code>/Linro/v1</code>。API 的 <code>v1</code> 与应用补丁版本不是同一个编号。源码里有 0001–0006 六份数据库迁移，是否要执行某一份取决于数据库迁移账本。<a href="#zh-protocol">版本兼容说明</a></p>
+<p>当前应用版本是 <strong>v1.0.2</strong>，管理 API 仍是 <code>/Linro/v1</code>。API 的 <code>v1</code> 与应用补丁版本不是同一个编号。源码里有 0001–0007 七份数据库迁移，是否要执行某一份取决于数据库迁移账本。<a href="#zh-protocol">版本兼容说明</a></p>
 <p><span id="zh-guide-local"></span>
 </p>
 <h2 id="zh-guide-2-先在自己的电脑上体验">2. 先在自己的电脑上体验<a class="heading-link" href="#zh-guide-2-先在自己的电脑上体验" aria-label="本节链接">#</a></h2>
@@ -718,7 +744,7 @@ node -p &quot;require(&#39;./package.json&#39;).name + &#39; &#39; + require(&#3
 npm ci
 npm run toolchain:versions
 </code></pre>
-<p>版本应显示 <code>linro 1.0.2</code>。<code>npm ci</code> 按随包锁文件安装，不要为了处理安装错误而删除 <code>package-lock.json</code>。项目锁定 Wrangler <strong>4.132.0</strong>；<code>toolchain:versions</code> 会列出 Wrangler、Miniflare 和 workerd 等实际使用的工具版本。</p>
+<p>版本应显示 <code>linro 1.0.2</code>。<code>npm ci</code> 按随包锁文件安装，不要为了处理安装错误而删除 <code>package-lock.json</code>。项目锁定 Wrangler <strong>4.172.1</strong>。<code>toolchain:versions</code> 会列出 Wrangler、Miniflare 和 workerd 等实际使用的工具版本。</p>
 <h3 id="zh-guide-22-准备本地数据并启动">2.2 准备本地数据并启动<a class="heading-link" href="#zh-guide-22-准备本地数据并启动" aria-label="本节链接">#</a></h3>
 <pre><code class="language-bash">npm run local:init
 npm run build:web
@@ -884,6 +910,10 @@ npx wrangler d1 migrations list DB --remote --config apps/admin/wrangler.jsonc
 <td><code>0006_destination_hosts_and_archive.sql</code></td>
 <td>目标主机索引、冲突约束和日归档排序索引</td>
 </tr>
+<tr>
+<td><code>0007_link_edit_version.sql</code></td>
+<td>直接维护链接规则时同步递增编辑版本，防止旧表单覆盖</td>
+</tr>
 </tbody></table>
 </div>
 <p>迁移失败就停下来处理原因，不删除账本或跳过失败项。<code>npm run deploy</code> <strong>不自动创建数据库，也不自动执行迁移</strong>。</p>
@@ -962,6 +992,7 @@ node scripts/smoke.mjs --short-url https://go.example.com/docs --expected-locati
 </div>
 <p>域名的默认跳转码初始为 <strong>301</strong>。你可在域名设置中改成 <strong>302</strong>；这只影响之后创建且未指定状态码的链接，不会改写已有链接。</p>
 <p>短码允许 1–64 个 ASCII 字母、数字、<code>_</code> 和 <code>-</code>。<code>health</code>、<code>cdn-cgi</code> 和 <code>__Linro_</code> 前缀保留，判断保留项时忽略大小写；<code>Linro</code> 可以作为业务短码。</p>
+<p><strong>编辑提示</strong>　到期时间使用浏览器本地时间。空值首次在日历选日时默认当天 23:59:59，点击“应用”才写回。地区规则可用拖动手柄或键盘排序。校验失败时先看字段旁的提示，若保存发生版本冲突，重新载入并比较后再提交。</p>
 <h3 id="zh-guide-52-谁能读谁能改">5.2 谁能读，谁能改？<a class="heading-link" href="#zh-guide-52-谁能读谁能改" aria-label="本节链接">#</a></h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -1040,8 +1071,9 @@ node scripts/smoke.mjs --short-url https://go.example.com/docs --expected-locati
 <p>开启单链检查前，两端需有 <code>BROWSER_CHECK_SECRET</code>，Redirect 还需有账户 Radar 读取令牌：</p>
 <pre><code class="language-bash">npx wrangler secret put RADAR_API_TOKEN --config apps/redirect/wrangler.jsonc
 </code></pre>
-<p>该策略只接受 Radar 分类 <code>ACCESS_ISP</code> 或 <code>ORGANIZATION</code> 的 ASN。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差严格小于 55 ms 才通过；恰好 55 ms 不算通过。缺失时区、分类、RTT 或有效证明也可能被拒绝。它是严格的可选启发式策略，<strong>不保证准确识别所有 VPN</strong>；企业、校园网络、繁忙设备或排队也可能失败。</p>
+<p>该策略只接受 Radar 分类 <code>ACCESS_ISP</code> 或 <code>ORGANIZATION</code> 的 ASN。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差小于或等于 55 ms 时通过。缺失时区、分类、RTT 或有效证明也可能被拒绝。它是严格的可选启发式策略，<strong>不保证准确识别所有 VPN</strong>；企业、校园网络、繁忙设备或排队也可能失败。</p>
 <p>挑战和证明最长 120 秒，签发证明不会续期；它们绑定链接规则、主机、查询和网络上下文。源码没有服务端一次性消费表，不能承诺绝对防重放。无 JavaScript、Cookie 被禁用、网络变化或过期会阻止流程。HEAD 在只有全局采集时可以跳过采集；单链阻止开启且无证明时返回 403。</p>
+<p>边缘缓存将已分类结果保存至多 24 小时，未分类结果至多 5 分钟。五轮测量共用一次 WebSocket 升级，轮次之间共四次等待。测量阶段最多 30 秒，并受原挑战剩余有效期限制。</p>
 <h3 id="zh-guide-63-kv辅助缓存不是数据库替身">6.3 KV：辅助缓存，不是数据库替身<a class="heading-link" href="#zh-guide-63-kv辅助缓存不是数据库替身" aria-label="本节链接">#</a></h3>
 <p><code>redirect_cache_namespace_id</code> 留空表示不用 KV。需要时先创建 namespace：</p>
 <pre><code class="language-bash">npx wrangler kv namespace create REDIRECT_CACHE --config apps/redirect/wrangler.jsonc
@@ -1057,9 +1089,38 @@ npm run preflight
 </code></pre>
 <p>重新发布后，只有 Redirect 绑定写入端 <code>ANALYTICS</code>；Admin 使用读取 secret 查询。打开统计前确认当前套餐、账户权限和费用。<a href="https://developers.cloudflare.com/analytics/analytics-engine/sql-api/">Analytics Engine SQL API</a></p>
 <p>统计中的“点击”是最终获准的业务 GET 的采样加权值，<strong>不是独立访客数</strong>。HEAD、密码提交和浏览器检查中间步骤不记成功点击。事件不保存原始 IP、完整 User-Agent、目标 URL、正文、Cookie 或密码；来源只取主机名。</p>
-<p>仪表盘用 <code>view=dashboard</code>，只查趋势和总数；完整统计查多个维度，最多两路并发，整组有 <strong>10 秒上游时限</strong>。同实例的相同成功结果最多复用 15 秒，请求仍检查权限和 <code>link_ids</code>。<code>available:false</code> 表示未配置，不是零访问；查询错误也不能当作零。</p>
+<p>仪表盘用 <code>view=dashboard</code>，只查趋势和总数；完整统计通常使用 7 条数据查询，最多两路并发，整组有 <strong>10 秒上游时限</strong>。同实例的相同成功结果最多复用 15 秒，请求仍检查权限和 <code>link_ids</code>。<code>available:false</code> 表示未配置，不是零访问；查询错误也不能当作零。</p>
 <p>浏览器时区与 IP 时区分开存储：<code>blob6</code> 是 IP 参考时区，<code>blob9</code> 是浏览器时区；<code>blob7</code> 是设备分类。默认设备为 <code>none</code>。只有确认平台可信地产生并覆盖 <code>CF-Device-Type</code> 时，才打开 <code>cloudflare_device_type_enabled</code>；<code>mobile/tablet</code> 映射为 <code>mobile</code>，<code>desktop</code> 映射为 <code>pc</code>。</p>
+<p>新数据集尚未收到写入时，服务端会识别明确的缺表结果。部分表级诊断还会用 <code>SHOW TABLES</code> 确认。确认缺表时统计显示为空，归档暂不推进水位。鉴权、查询和网络错误应单独处理。</p>
 <p>归档开关 <code>analytics_rollup_enabled</code> 默认 true，但只有统计启用时才实际启用 Cron。默认每 15 分钟运行，允许 5 / 15 / 30 / 60 / 360 / 1440 分钟；默认每 6 小时重算已完成窗口。首次从最近两个完整 UTC 日开始，后续按水位追赶；每批最多 400 个链接/日期组合，计数变化才更新。归档只保留每日点击，没有完整维度，也不是查询失败时自动替代实时统计的后备系统。</p>
+<p><span id="zh-guide-live-monitor"></span>
+</p>
+<h4 id="zh-guide-实时监控与预览">实时监控与预览<a class="heading-link" href="#zh-guide-实时监控与预览" aria-label="本节链接">#</a></h4>
+<p>在具有 <code>analytics:read</code> 权限的会话中打开“实时监控”。默认查看最近 60 分钟，可以改为 15 或 30 分钟，也可以按域名和短码筛选。页面在前台且未暂停时，正常每 20 秒查询一次。数据可能因采样、写入延迟或缓存而滞后。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>页面内容</th>
+<th>读法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求量、地区和脉冲</td>
+<td>按采样权重估算。脉冲展示最近 30 个完整秒，请求量包含已记录的成功和策略拒绝事件。</td>
+</tr>
+<tr>
+<td>访问列表</td>
+<td>每次最多读取 100 条样本，列表最多保留 60 条。样本条数不能当作每秒请求数。</td>
+</tr>
+<tr>
+<td>地球连线</td>
+<td>需要可用的访问位置与边缘参考位置。机场坐标只用于地图定位。缺少位置仍可查看记录，无 WebGL 2 时仍可查看列表和图表。</td>
+</tr>
+</tbody></table>
+</div>
+<p>选择一条可定位记录时，地球暂时停转，随后按原设置自动恢复。暂停更新时列表自动滚动按钮会禁用，恢复后沿用之前的选择。系统开启减少动效时仍能手动缩放。</p>
+<p>未配置统计时，页面根据会话信息预留提示位置。实时接口确认未配置后，可以手动开启本地预览。预览使用模拟数据，不会写入真实统计。身份或权限错误不会开启预览。</p>
+<p>在“详情与数据源”中也可以接入自行提供的同源 Fetch、SSE 或 WebSocket 路径。默认示例路径需要自己实现。暂停期间，SSE 和 WebSocket 会暂存最多 1,000 条到达的记录，超过容量后从最早的记录开始覆盖，恢复后会提示丢弃数量。详见 <a href="#zh-api">API 参考</a> 与<a href="#zh-security-analytics-data">统计隐私</a>。</p>
 <h3 id="zh-guide-65-限流与资源使用">6.5 限流与资源使用<a class="heading-link" href="#zh-guide-65-限流与资源使用" aria-label="本节链接">#</a></h3>
 <p>应用自带四个独立限流 namespace：认证前、后台写入、公开请求、密码尝试。默认密码桶使用<strong>来源 IP 的 SHA-256 哈希</strong>作为 key，每个 key、每个 Cloudflare 位置 5 次 / 60 秒。共享出口可能共用额度；它不是连接级计数，也不是全球单一原子计数器。<a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">官方限流语义</a></p>
 <p>有需要时，可在账户支持的 WAF 中另加只针对密码 POST 的规则：</p>
@@ -1189,7 +1250,7 @@ npm run preflight
 npm run db:migrate
 npx wrangler d1 migrations list DB --remote --config apps/admin/wrangler.jsonc
 </code></pre>
-<p>数据库已有 0001–0006 时没有新增迁移要执行；较早数据库补缺失项。<strong>不能据版本号推断</strong>实际迁移状态。以下只读 SQL 可帮助核对：</p>
+<p>已有 0001–0006 的数据库还需应用 0007。迁移只更新触发器，保留存量链接。<strong>不能据版本号推断</strong>实际迁移状态。以下只读 SQL 可帮助核对：</p>
 <pre><code class="language-bash">npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command &quot;SELECT name FROM d1_migrations ORDER BY id;&quot;
 npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command &quot;SELECT name,type FROM pragma_table_info(&#39;links&#39;);&quot;
 npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command &quot;SELECT sql FROM sqlite_master WHERE type=&#39;trigger&#39; AND name=&#39;links_rule_revision&#39;;&quot;
@@ -1200,7 +1261,7 @@ npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command
 <p>然后重新运行第 4 节的本地检查、原生测试、浏览器测试和 dry-run，再发布两个 Worker。不要重复生产 seed，也不要清空用户表重新生成 Owner。</p>
 <h3 id="zh-guide-73-上线后确认再处理旧版本">7.3 上线后确认，再处理旧版本<a class="heading-link" href="#zh-guide-73-上线后确认再处理旧版本" aria-label="本节链接">#</a></h3>
 <p>检查两个 Worker 的实际版本、流量、绑定及域名，并验证已有应用令牌、密码短链和浏览器检查。v1.0.2 继续使用 v1.0.1 的 API、令牌哈希、Cookie 名称和兼容键。旧 RTT 回执及 VPN 通行证明失效，重新打开短链可开始新挑战。</p>
-<p>需要精确分版本上线时，可使用 Wrangler 的版本上传与切流功能；先记录每个 Worker 返回的 UUID，并按<a href="https://developers.cloudflare.com/workers/configuration/versions-and-deployments/">官方版本部署说明</a>核对绑定和配置。不要把 <code>--keep-vars</code> 当作保留所有配置的承诺。</p>
+<p>需要精确分版本上线时，可使用 Wrangler 的版本上传与切流功能；先记录每个 Worker 返回的 UUID，并按<a href="https://developers.cloudflare.com/workers/versions-and-deployments/">官方版本部署说明</a>核对绑定和配置。不要把 <code>--keep-vars</code> 当作保留所有配置的承诺。</p>
 <p>若部署已成功但探活失败，先查 DNS、TLS、域名绑定和版本，再单独运行 <code>npm run verify:deployment</code>。它不做自动重部署，也不关闭证书校验。确需回滚时，先确认旧代码仍兼容当前数据和密钥，再把两个 Worker 切回已记录版本；不要用旧备份直接覆盖升级后的新增业务数据。</p>
 <p><span id="zh-guide-troubleshooting"></span>
 </p>
@@ -1344,10 +1405,10 @@ npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command
 </article>
 <article id="zh-api" data-page="api" data-language="zh" lang="zh-CN" aria-label="API 参考">
 <p class="source-link"><a href="API.md">查看 Markdown 原文</a></p>
-<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-api-1-先理解共同规则">1. 先理解共同规则</a></li><li class="depth-3"><a href="#zh-api-地址与两层认证">地址与两层认证</a></li><li class="depth-3"><a href="#zh-api-权限与所有权">权限与所有权</a></li><li class="depth-3"><a href="#zh-api-成功和失败长什么样">成功和失败长什么样？</a></li><li class="depth-3"><a href="#zh-api-正文时间和编辑版本">正文、时间和编辑版本</a></li><li class="depth-3"><a href="#zh-api-分页选一种方式">分页：选一种方式</a></li><li class="depth-3"><a href="#zh-api-三个健康入口别混淆">三个健康入口别混淆</a></li><li class="depth-2"><a href="#zh-api-2-链接表单与返回对象">2. 链接表单与返回对象</a></li><li class="depth-3"><a href="#zh-api-创建和更新可填写的字段">创建和更新可填写的字段</a></li><li class="depth-3"><a href="#zh-api-查询参数怎样带过去">查询参数怎样带过去？</a></li><li class="depth-3"><a href="#zh-api-地区规则-georule">地区规则 GeoRule</a></li><li class="depth-3"><a href="#zh-api-读取到的-publiclink">读取到的 PublicLink</a></li><li class="depth-3"><a href="#zh-api-其他读取对象">其他读取对象</a></li><li class="depth-2"><a href="#zh-api-3-全部管理接口">3. 全部管理接口</a></li><li class="depth-3"><a href="#zh-api-get-session我是谁能做什么">GET /session：我是谁，能做什么？</a></li><li class="depth-3"><a href="#zh-api-get-summary工作区有多少链接">GET /summary：工作区有多少链接？</a></li><li class="depth-3"><a href="#zh-api-get-links列出链接">GET /links：列出链接</a></li><li class="depth-3"><a href="#zh-api-post-links创建一条链接">POST /links：创建一条链接</a></li><li class="depth-3"><a href="#zh-api-get-linksid读取一条链接">GET /links/{id}：读取一条链接</a></li><li class="depth-3"><a href="#zh-api-patch-linksid改一条链接">PATCH /links/{id}：改一条链接</a></li><li class="depth-3"><a href="#zh-api-delete-linksid删除链接">DELETE /links/{id}：删除链接</a></li><li class="depth-3"><a href="#zh-api-post-linksimport小批量创建">POST /links/import：小批量创建</a></li><li class="depth-3"><a href="#zh-api-post-linksbulk批量启停或删除">POST /links/bulk：批量启停或删除</a></li><li class="depth-3"><a href="#zh-api-get-domains列出域名">GET /domains：列出域名</a></li><li class="depth-3"><a href="#zh-api-post-domains登记业务域名">POST /domains：登记业务域名</a></li><li class="depth-3"><a href="#zh-api-patch-domainsid改域名设置">PATCH /domains/{id}：改域名设置</a></li><li class="depth-3"><a href="#zh-api-delete-domainsid删除域名记录">DELETE /domains/{id}：删除域名记录</a></li><li class="depth-3"><a href="#zh-api-get-stats查实时统计">GET /stats：查实时统计</a></li><li class="depth-3"><a href="#zh-api-get-statsarchive查-d1-每日归档">GET /stats/archive：查 D1 每日归档</a></li><li class="depth-3"><a href="#zh-api-get-users列出成员">GET /users：列出成员</a></li><li class="depth-3"><a href="#zh-api-post-users登记成员">POST /users：登记成员</a></li><li class="depth-3"><a href="#zh-api-patch-usersid修改角色或停用">PATCH /users/{id}：修改角色或停用</a></li><li class="depth-3"><a href="#zh-api-get-tokens列出我的令牌">GET /tokens：列出我的令牌</a></li><li class="depth-3"><a href="#zh-api-post-tokens创建我的令牌">POST /tokens：创建我的令牌</a></li><li class="depth-3"><a href="#zh-api-delete-tokensid撤销我的令牌">DELETE /tokens/{id}：撤销我的令牌</a></li><li class="depth-3"><a href="#zh-api-get-audit查看操作记录">GET /audit：查看操作记录</a></li><li class="depth-3"><a href="#zh-api-get-settings读取站点设置">GET /settings：读取站点设置</a></li><li class="depth-3"><a href="#zh-api-patch-settings改站点名称">PATCH /settings：改站点名称</a></li><li class="depth-3"><a href="#zh-api-get-systemhealth检查-d1">GET /system/health：检查 D1</a></li><li class="depth-2"><a href="#zh-api-4-访客短链协议">4. 访客短链协议</a></li><li class="depth-3"><a href="#zh-api-路由和缓存">路由和缓存</a></li><li class="depth-3"><a href="#zh-api-密码提交">密码提交</a></li><li class="depth-3"><a href="#zh-api-浏览器检查提交">浏览器检查提交</a></li><li class="depth-3"><a href="#zh-api-公开状态码怎么读">公开状态码怎么读？</a></li><li class="depth-2"><a href="#zh-api-5-从一个只读调用开始">5. 从一个只读调用开始</a></li><li class="depth-3"><a href="#zh-api-bash--curl">Bash / curl</a></li><li class="depth-3"><a href="#zh-api-powershell读取再用当前版本改标题">PowerShell：读取，再用当前版本改标题</a></li><li class="depth-3"><a href="#zh-api-在自己的管理页面调用交互式接口">在自己的管理页面调用交互式接口</a></li><li class="depth-2"><a href="#zh-api-6-主要管理错误码">6. 主要管理错误码</a></li></ol></details>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-api-1-先理解共同规则">1. 先理解共同规则</a></li><li class="depth-3"><a href="#zh-api-地址与两层认证">地址与两层认证</a></li><li class="depth-3"><a href="#zh-api-权限与所有权">权限与所有权</a></li><li class="depth-3"><a href="#zh-api-成功和失败长什么样">成功和失败长什么样？</a></li><li class="depth-3"><a href="#zh-api-正文时间和编辑版本">正文、时间和编辑版本</a></li><li class="depth-3"><a href="#zh-api-分页选一种方式">分页：选一种方式</a></li><li class="depth-3"><a href="#zh-api-三个健康入口别混淆">三个健康入口别混淆</a></li><li class="depth-2"><a href="#zh-api-2-链接表单与返回对象">2. 链接表单与返回对象</a></li><li class="depth-3"><a href="#zh-api-创建和更新可填写的字段">创建和更新可填写的字段</a></li><li class="depth-3"><a href="#zh-api-查询参数怎样带过去">查询参数怎样带过去？</a></li><li class="depth-3"><a href="#zh-api-地区规则-georule">地区规则 GeoRule</a></li><li class="depth-3"><a href="#zh-api-读取到的-publiclink">读取到的 PublicLink</a></li><li class="depth-3"><a href="#zh-api-其他读取对象">其他读取对象</a></li><li class="depth-2"><a href="#zh-api-3-全部管理接口">3. 全部管理接口</a></li><li class="depth-3"><a href="#zh-api-get-session我是谁能做什么">GET /session：我是谁，能做什么？</a></li><li class="depth-3"><a href="#zh-api-get-summary工作区有多少链接">GET /summary：工作区有多少链接？</a></li><li class="depth-3"><a href="#zh-api-get-links列出链接">GET /links：列出链接</a></li><li class="depth-3"><a href="#zh-api-post-links创建一条链接">POST /links：创建一条链接</a></li><li class="depth-3"><a href="#zh-api-get-linksid读取一条链接">GET /links/{id}：读取一条链接</a></li><li class="depth-3"><a href="#zh-api-patch-linksid改一条链接">PATCH /links/{id}：改一条链接</a></li><li class="depth-3"><a href="#zh-api-delete-linksid删除链接">DELETE /links/{id}：删除链接</a></li><li class="depth-3"><a href="#zh-api-post-linksimport小批量创建">POST /links/import：小批量创建</a></li><li class="depth-3"><a href="#zh-api-post-linksbulk批量启停或删除">POST /links/bulk：批量启停或删除</a></li><li class="depth-3"><a href="#zh-api-get-domains列出域名">GET /domains：列出域名</a></li><li class="depth-3"><a href="#zh-api-post-domains登记业务域名">POST /domains：登记业务域名</a></li><li class="depth-3"><a href="#zh-api-patch-domainsid改域名设置">PATCH /domains/{id}：改域名设置</a></li><li class="depth-3"><a href="#zh-api-delete-domainsid删除域名记录">DELETE /domains/{id}：删除域名记录</a></li><li class="depth-3"><a href="#zh-api-get-stats查实时统计">GET /stats：查实时统计</a></li><li class="depth-3"><a href="#zh-api-get-statslive访问样本与估算请求量">GET /stats/live：访问样本与估算请求量</a></li><li class="depth-3"><a href="#zh-api-get-statsarchive查-d1-每日归档">GET /stats/archive：查 D1 每日归档</a></li><li class="depth-3"><a href="#zh-api-get-users列出成员">GET /users：列出成员</a></li><li class="depth-3"><a href="#zh-api-post-users登记成员">POST /users：登记成员</a></li><li class="depth-3"><a href="#zh-api-patch-usersid修改角色或停用">PATCH /users/{id}：修改角色或停用</a></li><li class="depth-3"><a href="#zh-api-get-tokens列出我的令牌">GET /tokens：列出我的令牌</a></li><li class="depth-3"><a href="#zh-api-post-tokens创建我的令牌">POST /tokens：创建我的令牌</a></li><li class="depth-3"><a href="#zh-api-delete-tokensid撤销我的令牌">DELETE /tokens/{id}：撤销我的令牌</a></li><li class="depth-3"><a href="#zh-api-get-audit查看操作记录">GET /audit：查看操作记录</a></li><li class="depth-3"><a href="#zh-api-get-settings读取站点设置">GET /settings：读取站点设置</a></li><li class="depth-3"><a href="#zh-api-patch-settings改站点名称">PATCH /settings：改站点名称</a></li><li class="depth-3"><a href="#zh-api-get-systemhealth检查-d1">GET /system/health：检查 D1</a></li><li class="depth-2"><a href="#zh-api-4-访客短链协议">4. 访客短链协议</a></li><li class="depth-3"><a href="#zh-api-路由和缓存">路由和缓存</a></li><li class="depth-3"><a href="#zh-api-密码提交">密码提交</a></li><li class="depth-3"><a href="#zh-api-浏览器检查提交">浏览器检查提交</a></li><li class="depth-3"><a href="#zh-api-公开状态码怎么读">公开状态码怎么读？</a></li><li class="depth-2"><a href="#zh-api-5-从一个只读调用开始">5. 从一个只读调用开始</a></li><li class="depth-3"><a href="#zh-api-bash--curl">Bash / curl</a></li><li class="depth-3"><a href="#zh-api-powershell读取再用当前版本改标题">PowerShell：读取，再用当前版本改标题</a></li><li class="depth-3"><a href="#zh-api-在自己的管理页面调用交互式接口">在自己的管理页面调用交互式接口</a></li><li class="depth-2"><a href="#zh-api-6-主要管理错误码">6. 主要管理错误码</a></li></ol></details>
 <h1 id="zh-api-linro-v102-api-参考">Linro v1.0.2 API 参考<a class="heading-link" href="#zh-api-linro-v102-api-参考" aria-label="本节链接">#</a></h1>
 <p><a href="#en-api">English</a> · <a href="#zh-guide">部署与使用</a> · <a href="#zh-guide-permissions">权限说明</a> · <a href="#zh-security">安全边界</a></p>
-<p>API 就是让程序填写和读取表单的入口。如果只是日常管理，用网页即可；写脚本时，先读“共同规则”，再找对应接口。本页按当前源码列出 <strong>25 个管理方法/路径组合</strong>，以及公开短链协议。</p>
+<p>API 就是让程序填写和读取表单的入口。如果只是日常管理，用网页即可；写脚本时，先读“共同规则”，再找对应接口。本页按当前源码列出 <strong>26 个管理方法/路径组合</strong>，以及公开短链协议。</p>
 <p>所有域名、邮箱、UUID 和请求 ID 都是示例。凭据从你自己的秘密管理工具读取；本文不提供可用 token 或密码。</p>
 <p><span id="zh-api-api-conventions"></span>
 </p>
@@ -1856,7 +1917,15 @@ npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command
 </div>
 <pre><code class="language-json">{&quot;dimension_sources&quot;:{&quot;timezone&quot;:&quot;javascript_client_reported&quot;,&quot;ip_timezone&quot;:&quot;cloudflare_ip_geolocation&quot;,&quot;device&quot;:&quot;cloudflare_generated_header&quot;,&quot;browser_timezone&quot;:&quot;javascript_client_reported_untrusted&quot;,&quot;tor&quot;:&quot;cloudflare_request_cf_country_T1&quot;,&quot;device_header_enabled&quot;:false}}
 </code></pre>
-<p>整组请求 10 秒上游时限，完整视图最多两路并发；成功结果可在同实例复用 15 秒，权限和链接选择仍每次检查。上游结构/计数失败 502 <code>analytics_query_failed</code>，超时 504 <code>analytics_timeout</code>，调用方取消 408 <code>request_aborted</code> 并停止后续查询。</p>
+<p>整组请求 10 秒上游时限，完整视图通常使用 7 条统计查询（特定表级错误可能另查 <code>SHOW TABLES</code>），最多两路并发；成功结果可在同实例复用 15 秒，权限和链接选择仍每次检查。上游结构/计数失败 502 <code>analytics_query_failed</code>，超时 504 <code>analytics_timeout</code>，调用方取消 408 <code>request_aborted</code> 并停止后续查询。</p>
+<h3 id="zh-api-get-statslive访问样本与估算请求量">GET /stats/live：访问样本与估算请求量<a class="heading-link" href="#zh-api-get-statslive访问样本与估算请求量" aria-label="本节链接">#</a></h3>
+<p>需 <code>analytics:read</code>。可选 <code>minutes</code> 为 1–60（默认 15），<code>limit</code> 为 1–100（默认 50），<code>link</code> 以 <code>域名/短码</code> 筛选已记录的事件。启用 Analytics Engine 后，返回 <code>available:true</code>、<code>source:&quot;cloudflare_analytics_engine&quot;</code>、<code>sampled:true</code>、<code>minutes</code>、<code>events</code>、<code>estimates</code> 和 <code>viewer_edge</code>。</p>
+<ul>
+<li><code>events</code> 是窗口内最新的访问样本，受 <code>limit</code> 限制。事件含不透明的 <code>id</code>、时间（毫秒）、域名、短码、访问结果和已有的地理元数据。缺少坐标时经纬度为 <code>null</code>。缺少有效边缘定位的事件仍进入访问记录。原始访客 IP 不进入响应。缺少原始 ID 的旧样本会按本次快照中的出现序号补 ID。</li>
+<li><code>estimates.total</code> 与 <code>estimates.countries</code> 按 <code>SUM(_sample_interval)</code> 估算记录的请求总量和地区分布。<code>estimates.pulse</code> 的 <code>end_second</code> 是最后一格的 Unix 秒，<code>requests</code> 是按时间升序排列的 30 个估算值。聚合查询覆盖完整筛选窗口，独立于样本的 <code>limit</code>。</li>
+</ul>
+<p>监控页默认选择 60 分钟，每次最多请求 100 条样本。处于前台、未暂停且统计可用时，通常每 20 秒轮询一次。未配置时重试间隔为 60 秒。实时接口对样本和估算分别缓存，同一 Worker 实例可在 20 秒内复用。调整 <code>limit</code> 可以复用同一时间范围和短链筛选的估算。未完成统计配置时返回 <code>available:false</code> 和空的 <code>events</code>。上游明确报告配置表不存在，或针对表级错误由有效的 <code>SHOW TABLES</code> 结果确认缺表时，统计显示空数据，日归档等待该表可查询后再更新进度。限流返回 <code>429</code> 和 <code>Retry-After</code>。 <a href="https://developers.cloudflare.com/analytics/analytics-engine/sql-api/">Analytics Engine SQL</a></p>
+<p><code>viewer_edge</code> 描述当前查看者请求的边缘与地理信息，按请求构造，可为 <code>null</code>，不参与共享缓存。<code>events</code> 的字段还有 <code>city</code>、<code>colo</code>、<code>agent</code>（浏览器类别）、<code>device</code>、<code>event_type</code> 和 <code>status_code</code>。时间值按毫秒表示，上游秒级时间可能相同，不能用时间戳代替事件 ID。</p>
 <h3 id="zh-api-get-statsarchive查-d1-每日归档">GET /stats/archive：查 D1 每日归档<a class="heading-link" href="#zh-api-get-statsarchive查-d1-每日归档" aria-label="本节链接">#</a></h3>
 <p>需 <code>analytics:read</code>。支持两种分页和相同 link_id/link_ids，<strong>不实现 days 筛选</strong>。按 date 降序、link_id 升序。page 响应含 items/page/limit，cursor 含 items/limit/next_cursor；都包含 <code>sampled:true,link_ids,dimension_detail_available:false</code>，都没有 total。</p>
 <p>items 为 DailyStat。只包含已写入 D1 且链接仍存在的每日计数，无国家/时区/设备明细；不是实时统计错误时自动启用的后备。统计关闭后，旧归档仍可读。</p>
@@ -1959,7 +2028,7 @@ npx wrangler d1 execute DB --remote --config apps/admin/wrangler.jsonc --command
 <p>未明确接受 JSON、仅通配或 JSON q=0 时返回 303，Location 为同一个 next。两种成功都设置短期 <code>__Host-Linro_browser_*</code> Cookie、<code>Vary: Accept</code> 和 no-store，不扣额度或记成功点击，也不在 POST 中给出最终目标。</p>
 <p>恢复 GET 必须同时有恰好一个 <code>_Linro_check=1</code> 和有效 Cookie。证明最长 120 秒，不延长挑战窗口，绑定规则、主机、查询和网络上下文；缺一、过期或变化都不能绕过。最终会清除 Cookie，但没有服务端一次性消费表，不是绝对防重放的一次性凭据。</p>
 <p>单链 VPN 检查先于密码页检查 Tor 和 ASN，仅允许 Radar 的 <code>ACCESS_ISP</code> 与 <code>ORGANIZATION</code>。被提前拒绝时不建立测量连接。</p>
-<p>浏览器以相同查询串向 <code>/__Linro_rtt</code> 发起同源 WebSocket GET 升级，子协议列表依次为 <code>linro-rtt-v3</code>、当前签名挑战。Worker 校验来源与挑战后选定第一个子协议。普通 GET 返回 426，旧 POST 返回 405。浏览器发 <code>ready</code> 后开始计时，握手时间不计入样本。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差严格小于 55 ms 才通过；恰好 55 ms 不算通过。 会话最长 30 秒，且受原挑战到期时间限制。完成时末帧 <code>receipt.&lt;回执&gt;</code> 携带绑定原挑战的认证结果；错误回包、超时或中断无法取得放行凭据。测量不消耗短链次数。</p>
+<p>浏览器以相同查询串向 <code>/__Linro_rtt</code> 发起同源 WebSocket GET 升级，子协议列表依次为 <code>linro-rtt-v3</code>、当前签名挑战。Worker 校验来源与挑战后选定第一个子协议。普通 GET 返回 426，旧 POST 返回 405。浏览器发 <code>ready</code> 后开始计时，握手时间不计入样本。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差小于或等于 55 ms 时通过。会话最长 30 秒，且受原挑战到期时间限制。完成时末帧 <code>receipt.&lt;回执&gt;</code> 携带绑定原挑战的认证结果；错误回包、超时或中断无法取得放行凭据。测量不消耗短链次数。</p>
 <p>内置 JS 使用普通导航继续，避免把密码/浏览器 POST 链式提交到跨站目标。旧式 303 表单仍在，但不能保证无 JS/Cookie 的客户端完成所有流程。保护页提供中文/English 切换。</p>
 <h3 id="zh-api-公开状态码怎么读">公开状态码怎么读？<a class="heading-link" href="#zh-api-公开状态码怎么读" aria-label="本节链接">#</a></h3>
 <div class="table-scroll" tabindex="0"><table>
@@ -2247,6 +2316,11 @@ $LinroUpdated.data | Select-Object id,slug,title,version
 <td>读取 Retry-After，避免高频重试</td>
 </tr>
 <tr>
+<td>429</td>
+<td><code>analytics_rate_limited</code></td>
+<td>按 Retry-After 等待 Analytics Engine 恢复</td>
+</tr>
+<tr>
 <td>500</td>
 <td><code>internal_error</code></td>
 <td>保存 request_id 排查，不输出秘密或原始数据库信息</td>
@@ -2301,6 +2375,8 @@ $LinroUpdated.data | Select-Object id,slug,title,version
 <p>浏览器时区由客户端自己报告，不能当作可信身份。IP 时区和 Tor 标记来自平台，但仍可能存在地理数据误差。单链 <code>block_vpn</code> 还要求 Radar 将 ASN 分类为 <code>ACCESS_ISP</code> 或 <code>ORGANIZATION</code>，并校验同源 WebSocket 五轮服务端测量的加密回执。客户端只回显随机挑战，无法通过填写耗时获得放行凭据；时区、分类或延迟不可验证时会拒绝。</p>
 <p>这可能拦住正常旅行用户、校园/企业网络或繁忙设备，也不能保证发现所有代理。只在明确接受这些代价的链接上启用。</p>
 <p>挑战与证明有效窗口最长 120 秒，并绑定规则、主机、查询和网络上下文。完成后 Cookie 会清除，但没有服务端一次性消费表；不能宣称绝对防重放。公开密码表单允许的缺失/null Origin 窄例外要求明确同源元数据，显式其他 Origin 仍拒绝，且不会放宽后台 CSRF。</p>
+<p><span id="zh-security-analytics-data"></span>
+</p>
 <h2 id="zh-security-哪些访问数据会被记录">哪些访问数据会被记录？<a class="heading-link" href="#zh-security-哪些访问数据会被记录" aria-label="本节链接">#</a></h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -2319,7 +2395,7 @@ $LinroUpdated.data | Select-Object id,slug,title,version
 </tr>
 <tr>
 <td>Analytics Engine（可选）</td>
-<td>链接 ID、主机、短码、国家、来源主机、时区/设备分类、成功或策略拒绝计数</td>
+<td>链接 ID、主机、短码、国家或地区、城市、位置坐标及有效标记、边缘节点、来源主机、浏览器与设备类别、时区、响应模式、结果、状态码和随机事件 ID</td>
 </tr>
 <tr>
 <td>本地日志和备份</td>
@@ -2328,6 +2404,8 @@ $LinroUpdated.data | Select-Object id,slug,title,version
 </tbody></table>
 </div>
 <p>Analytics 事件省略原始 IP、完整 User-Agent、Cookie、挑战、密码、目标和文本。审计对 URL 查询/片段脱敏，正文只记长度，密码只记保护状态。这些措施不代表业务数据变成公开资料，也不代表全部平台日志由 Linro 管理。</p>
+<p><strong>位置与保留</strong>　平台提供的经纬度和城市属于近似地理信息，可以与时间、主机和短码一起出现。仅向确实需要查看统计的人授予 <code>analytics:read</code>。<code>viewer_edge</code> 是本次请求查看者的边缘和地理信息，与来访事件分开处理。随机事件 ID 区分记录，不能用来统计独立访客。</p>
+<p>内置数据源不返回原始访客 IP。自定义同源数据源可包含不同字段，列表的遮罩只影响显示，不能替代数据源侧的最小化处理。D1 保留工具只处理指定表，不能清理 Analytics Engine 或平台日志。见<a href="#zh-retention">数据保留</a>。</p>
 <h2 id="zh-security-限流不是全球精确配额">限流不是全球精确配额<a class="heading-link" href="#zh-security-限流不是全球精确配额" aria-label="本节链接">#</a></h2>
 <p>Worker 限流按代码指定的 key 和 Cloudflare 位置计数。密码桶用 IP 的 SHA-256 哈希，默认每个 key、每个位置 5 次/60 秒；共享出口可能共用桶，跨位置不是单一原子计数。多个实例应使用独立 namespace。</p>
 <p>额外 WAF 规则需按账户支持能力配置。它可以帮助减少尝试，但不能代替身份、来源和数据校验。<a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">Cloudflare 限流说明</a></p>
@@ -2346,7 +2424,8 @@ $LinroUpdated.data | Select-Object id,slug,title,version
 <details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-retention-1-准备一份私有快照">1. 准备一份私有快照</a></li><li class="depth-2"><a href="#zh-retention-2-先看报告不改数据">2. 先看报告，不改数据</a></li><li class="depth-2"><a href="#zh-retention-3-需要时只生成一小批-sql">3. 需要时，只生成一小批 SQL</a></li></ol></details>
 <h1 id="zh-retention-linro-v102检查旧数据再决定是否清理">Linro v1.0.2：检查旧数据，再决定是否清理<a class="heading-link" href="#zh-retention-linro-v102检查旧数据再决定是否清理" aria-label="本节链接">#</a></h1>
 <p><a href="#en-retention">English</a> · <a href="#zh-guide-backup">备份与升级</a></p>
-<p>审计、每日统计和已撤销令牌像不断增加的旧收据。Linro 默认保留这些记录，<strong>不会自动按日期删除</strong>。<code>retention</code> 工具先帮你数一数有多少旧记录；你决定保留多久，工具不会替你执行云端删除。</p>
+<p>Linro 默认保留旧审计记录、每日统计和已撤销令牌。<code>retention</code> 工具可估算容量，或生成单批清理语句。它不会连接 Cloudflare 或自动删除数据。</p>
+<p>本工具只处理私有 SQLite 快照中的指定表。Analytics Engine 数据集、实时监控样本和平台日志需要分别管理。统计表尚未创建时，日归档可能暂时停止推进。见<a href="#zh-security-analytics-data">统计数据与隐私</a>。</p>
 <h2 id="zh-retention-1-准备一份私有快照">1. 准备一份私有快照<a class="heading-link" href="#zh-retention-1-准备一份私有快照" aria-label="本节链接">#</a></h2>
 <p>工具读取的是本地 <strong>SQLite 二进制数据库</strong>，不是 D1 导出的 SQL 文本。先按指南导出完整备份，再把可信 SQL 恢复到一个新建、隔离的本地 SQLite 文件。</p>
 <p>例如，在自己的私有备份目录中启动 <code>sqlite3 review.sqlite</code>，依次输入 <code>.read Linro-backup.sql</code>、<code>PRAGMA quick_check;</code>、<code>.quit</code>。这需要本机已安装 SQLite 命令行工具。不要用待审查脚本覆盖唯一备份，也不要把真实数据库放进源码目录。</p>
@@ -2389,10 +2468,10 @@ node scripts/retention.mjs --database &quot;SNAPSHOT.sqlite&quot; --audit-days 1
 </article>
 <article id="zh-demo" data-page="demo" data-language="zh" lang="zh-CN" aria-label="静态演示">
 <p class="source-link"><a href="DEMO.md">查看 Markdown 原文</a></p>
-<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-demo-怎样打开">怎样打开？</a></li><li class="depth-2"><a href="#zh-demo-可以练习什么">可以练习什么？</a></li><li class="depth-2"><a href="#zh-demo-修改界面后怎样更新演示">修改界面后怎样更新演示？</a></li></ol></details>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-demo-怎样打开">怎样打开？</a></li><li class="depth-2"><a href="#zh-demo-可以练习什么">可以练习什么？</a></li><li class="depth-3"><a href="#zh-demo-查看实时监控">查看实时监控</a></li><li class="depth-2"><a href="#zh-demo-修改界面后怎样更新演示">修改界面后怎样更新演示？</a></li></ol></details>
 <h1 id="zh-demo-linro-v102-界面演示">Linro v1.0.2 界面演示<a class="heading-link" href="#zh-demo-linro-v102-界面演示" aria-label="本节链接">#</a></h1>
 <p><a href="#en-demo">English</a> · <a href="#zh-readme">README</a> · <a href="#zh-guide">部署指南</a></p>
-<p>演示像一个装着玩具数据的练习本：你可以试着创建、编辑和删除，但它不会改变任何真实 Cloudflare 资源。<strong>无需账号；输入页面当次显示的六位体验码即可进入。</strong> 刷新会生成新码。</p>
+<p>演示使用虚构数据。可以练习创建、编辑和删除，不会修改 Cloudflare 资源。<strong>无需账号；输入页面当次显示的六位体验码即可进入。</strong> 刷新会生成新码。</p>
 <h2 id="zh-demo-怎样打开">怎样打开？<a class="heading-link" href="#zh-demo-怎样打开" aria-label="本节链接">#</a></h2>
 <p><a href="https://liying-official.github.io/Linro/demo/">打开 GitHub Pages 在线演示</a></p>
 <p>下载完整源码后，在项目根目录运行一个只监听本机的静态服务器。已安装 Python 时：</p>
@@ -2403,6 +2482,9 @@ node scripts/retention.mjs --database &quot;SNAPSHOT.sqlite&quot; --audit-days 1
 <p>演示使用当前版本的中英双语管理界面，包括链接、域名、角色切换、虚构统计、模拟令牌以及导入导出。数据只留在当前页面内存中；刷新、退出或重置后恢复虚构示例。导出文件带 <code>DEMO-</code> 前缀。</p>
 <p>这里不连接 Workers、D1、KV、Access 或真实 API。点击模拟短链只显示预览，不打开目标网站。密码、地区分流和次数上限等选项只演示如何管理；它们不能证明正式环境的访客保护已经工作。</p>
 <p>新增主机、目标和邮箱只能使用 <code>.example</code> 或 <code>example.com</code>、<code>example.net</code>、<code>example.org</code> 保留域名。请继续使用虚构内容，不填真实密码、令牌、邮箱或业务资料。演示页面会禁止外部连接和表单导航，资源从本站加载。</p>
+<h3 id="zh-demo-查看实时监控">查看实时监控<a class="heading-link" href="#zh-demo-查看实时监控" aria-label="本节链接">#</a></h3>
+<p>进入“实时监控”查看模拟请求、地区和访问记录。选择带位置的数据可在地球上定位，缺少 WebGL 2 时仍可使用访问列表。暂停更新后，自动滚动会暂时停用，恢复后保留原选择。演示不会连接真实统计数据源。</p>
+<p>日期选择器支持手动输入，地区规则可以拖动或用键盘排序。演示不会修改生产设置。<a href="#zh-design">设计说明</a> · <a href="./licenses/UI-Notices.txt">第三方通知</a></p>
 <h2 id="zh-demo-修改界面后怎样更新演示">修改界面后怎样更新演示？<a class="heading-link" href="#zh-demo-修改界面后怎样更新演示" aria-label="本节链接">#</a></h2>
 <p>在完整源码根目录执行：</p>
 <pre><code class="language-bash">npm ci
@@ -2410,6 +2492,53 @@ npm run build:demo
 </code></pre>
 <p>源代码在 <code>apps/demo/</code>，输出在 <code>docs/demo/</code>。演示构建把 API 客户端替换成内存模拟器；正式构建仍使用真实 API 客户端。改动共享界面或演示源码后，要重新生成并提交 <code>docs/demo/</code>，CI 会检查同步情况。</p>
 <p>本仓库的 GitHub Pages 从 <code>main</code> 分支的 <code>/docs</code> 目录发布。<code>docs/</code> 是公开内容目录，不放凭据、日志或备份。<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages 官方设置说明</a></p>
+</article>
+<article id="zh-design" data-page="design" data-language="zh" lang="zh-CN" aria-label="界面与交互">
+<p class="source-link"><a href="DESIGN.md">查看 Markdown 原文</a></p>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-design-交互--interaction">交互 · Interaction</a></li><li class="depth-2"><a href="#zh-design-窄屏与实时反馈--responsive-behavior">窄屏与实时反馈 · Responsive behavior</a></li><li class="depth-2"><a href="#zh-design-来源--sources">来源 · Sources</a></li></ol></details>
+<h1 id="zh-design-linro-管理界面--admin-design">Linro 管理界面 · Admin design<a class="heading-link" href="#zh-design-linro-管理界面--admin-design" aria-label="本节链接">#</a></h1>
+<p>管理后台和静态演示共用样式。以现有天空蓝、白色和深色文字为基准，沿用系统字体回退、侧栏宽度、网格和移动端断点。表格、输入框和主内容保持实色，玻璃层限于固定顶栏和弹窗。高对比度或减少透明度时使用实色。</p>
+<p>Admin and the static demo share the sky-blue palette, white surfaces, ink text, local font stack and responsive grid. Reserve frosted layers for the sticky header and dialogs. Keep tables and fields opaque. Provide solid surfaces for increased contrast and reduced transparency.</p>
+<h2 id="zh-design-交互--interaction">交互 · Interaction<a class="heading-link" href="#zh-design-交互--interaction" aria-label="本节链接">#</a></h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>控件 · Control</th>
+<th>规则 · Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分流规则 · Routing</td>
+<td>拖动手柄或用空格键、回车键选取，方向键移动，Esc 取消。仅调整本地列表顺序，保存后生效。Drag the handle or use Space or Enter, then the arrow keys. Escape cancels. Country rules still take priority over continents.</td>
+</tr>
+<tr>
+<td>到期时间 · Expiration</td>
+<td>可直接输入或打开日历。空值首次选日默认本地 23:59:59，点击“应用”才写回，取消保留原值。A blank field suggests 23:59:59 local time on the selected date. Apply preserves seconds. Escape returns to the form without saving.</td>
+</tr>
+<tr>
+<td>指标 · Metrics</td>
+<td>逐位过渡时始终保留可复制、可朗读的最终值。Preserve locale formatting, placeholders and the actual value for assistive technology.</td>
+</tr>
+<tr>
+<td>操作反馈 · Feedback</td>
+<td>图标微动、弹窗淡入和一次性边缘高光均不改变排版。Use brief icon and dialog transitions and one border sweep per interaction. Keep keyboard focus visible.</td>
+</tr>
+</tbody></table>
+</div>
+<p>跟随系统减少动效偏好。动画结束与否不影响表单提交、数值更新和键盘导航。所有脚本、样式和字体均沿用本地资源策略。</p>
+<p>Honor reduced motion. Form submission, numeric updates and keyboard navigation work independently of animation completion. Serve all code and styles locally under the existing CSP.</p>
+<h2 id="zh-design-窄屏与实时反馈--responsive-behavior">窄屏与实时反馈 · Responsive behavior<a class="heading-link" href="#zh-design-窄屏与实时反馈--responsive-behavior" aria-label="本节链接">#</a></h2>
+<ul>
+<li>页头优先为语言控件和退出操作留出空间。窄屏可简化面包屑，文字放大时操作可以换行。
+The header keeps language and sign-out controls reachable. Breadcrumbs may shorten, and actions can wrap on small screens.</li>
+<li>统计配置提示使用独立位置。等待首次实时查询时，预览按钮不能提前启用。提示出现或状态文字改变时，地球工具栏的位置应保持稳定。
+Reserve space for the analytics notice and keep the globe controls stable. Wait for the live response before enabling preview.</li>
+<li>时间文字在普通、悬停与选中状态都要可读。暂停列表更新时保留自动滚动偏好。地球临时停转不改变自转开关。
+Keep timestamps legible at rest, on hover and when selected. Preserve auto-scroll on pause and the auto-orbit preference during camera holds.</li>
+</ul>
+<h2 id="zh-design-来源--sources">来源 · Sources<a class="heading-link" href="#zh-design-来源--sources" aria-label="本节链接">#</a></h2>
+<p>The editor uses <a href="https://github.com/clauderic/dnd-kit">dnd kit</a> and <a href="https://github.com/gpbl/react-day-picker">React DayPicker</a>. See the <a href="./licenses/UI-Notices.txt">bundled notices</a>.</p>
+<p>数字滚动、边框光效和玻璃层由 Linro 独立实现。The design references are <a href="https://github.com/barvian/number-flow">NumberFlow</a>, the <a href="https://github.com/Jakubantalik/Libraries.dev/tree/main/packages/border-beam">MIT Border Beam library</a> and <a href="https://github.com/google-labs-code/design.md/blob/main/examples/atmospheric-glass/DESIGN.md">Atmospheric Glass</a>. Linro implements the dialog and control transitions in CSS. <a href="https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md">Animate UI components</a> and <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">Libraries.dev models</a> have separate restrictions and are excluded.</p>
 </article>
 <article id="zh-protocol" data-page="protocol" data-language="zh" lang="zh-CN" aria-label="版本与协议">
 <p class="source-link"><a href="PROTOCOL-v1.0.2.md">查看 Markdown 原文</a></p>
@@ -2457,6 +2586,10 @@ npm run build:demo
 <td><code>__Host-Linro_unlock_*</code>、<code>__Host-Linro_browser_*</code></td>
 </tr>
 <tr>
+<td>CSV 转义标记</td>
+<td><code>_cf_links_csv</code>，保留以便兼容旧导出</td>
+</tr>
+<tr>
 <td>JSON 导出标记</td>
 <td><code>format: &quot;linro&quot;</code>、<code>version: &quot;1.0.2&quot;</code></td>
 </tr>
@@ -2465,41 +2598,42 @@ npm run build:demo
 <h2 id="zh-protocol-页面资源与访客流程">页面资源与访客流程<a class="heading-link" href="#zh-protocol-页面资源与访客流程" aria-label="本节链接">#</a></h2>
 <p>页面使用带内容指纹的 <code>password.css</code>、<code>password.js</code>、<code>browser.js</code>，路径位于 <code>/__Linro_assets/</code>，指纹版本可长期缓存。没有指纹的旧路径继续返回当前资源，但使用 <code>Cache-Control: no-store</code>。</p>
 <p>密码和浏览器验证成功时，内置页面接收 200 JSON 并重新打开同源短链；普通表单可得到 303。两种方式都不会把 POST 密码提交给最终目标。完整字段、Cookie 与错误行为见 <a href="#zh-api">API</a>。</p>
-<p>单链 VPN 检查会先判断 Tor 和 ASN，仅 Radar 的 <code>ACCESS_ISP</code> 或 <code>ORGANIZATION</code> 分类可继续；通过后，Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差严格小于 55 ms 才通过；恰好 55 ms 不算通过。若网络在挑战前就被拒绝，浏览器直接得到 403 结果页，不发送探针。</p>
+<p>单链 VPN 检查会先判断 Tor 和 ASN，仅 Radar 的 <code>ACCESS_ISP</code> 或 <code>ORGANIZATION</code> 分类可继续；通过后，Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差小于或等于 55 ms 时通过。若网络在挑战前就被拒绝，浏览器直接得到 403 结果页，不发送探针。</p>
 <h2 id="zh-protocol-从-v101-升级要保留什么">从 v1.0.1 升级要保留什么？<a class="heading-link" href="#zh-protocol-从-v101-升级要保留什么" aria-label="本节链接">#</a></h2>
-<p>保留 Worker 名称、数据库与其他资源绑定、Access 设置和原根密钥。已有令牌哈希、Cookie 名称、KV 键和 CSV 标记保持兼容，已有密码和有效令牌按原期限与规则继续验证。旧的客户端计时回执和 VPN 通行 Cookie 无效，需重新打开短链。某些内部兼容字符串保留旧名称是为了继续读取已有数据，不能只为“看起来统一”而替换。</p>
-<p>源码包含 <code>0001_initial.sql</code> 至 <code>0006_destination_hosts_and_archive.sql</code>。已经全部应用六项的数据库无需新增迁移；其他实例按实际迁移账本补齐，不按文件夹版本猜测，也不清库重建。</p>
+<p>保留 Worker 名称、数据库与其他资源绑定、Access 设置和原根密钥。已有令牌哈希、Cookie 名称、KV 键和 CSV 标记保持兼容，已有密码和有效令牌按原期限与规则继续验证。旧的客户端计时回执和 VPN 通行 Cookie 无效，需重新打开短链。某些内部兼容字符串保留旧名称是为了继续读取已有数据，升级时应予保留。</p>
+<p>源码包含 <code>0001_initial.sql</code> 至 <code>0007_link_edit_version.sql</code>。即使实例已显示 v1.0.2，也要按 D1 迁移账本补齐待执行项。0007 使直接修改链接规则的操作同步递增编辑版本，单纯消耗配额不触发版本变化。</p>
 <p>公开端保留 <code>health</code>、<code>cdn-cgi</code> 和 <code>__Linro_</code> 前缀，保留判断忽略大小写。<code>Linro</code> 仍可作为普通业务短码；<code>robots.txt</code> 等带点路径不符合短码语法。</p>
 </article>
 <article id="zh-release" data-page="release" data-language="zh" lang="zh-CN" aria-label="维护与发布">
 <p class="source-link"><a href="RELEASE.md">查看 Markdown 原文</a></p>
-<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-release-1-在干净源码副本里准备">1. 在干净源码副本里准备</a></li><li class="depth-2"><a href="#zh-release-2-让源码与文档副本保持一致">2. 让源码与文档副本保持一致</a></li><li class="depth-2"><a href="#zh-release-3-生成发布目录">3. 生成发布目录</a></li><li class="depth-2"><a href="#zh-release-4-核对后再压缩">4. 核对后再压缩</a></li></ol></details>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-release-1-核对公开文件">1. 核对公开文件</a></li><li class="depth-2"><a href="#zh-release-2-重建并验证">2. 重建并验证</a></li><li class="depth-2"><a href="#zh-release-3-生成发布目录">3. 生成发布目录</a></li><li class="depth-2"><a href="#zh-release-4-核对后再压缩">4. 核对后再压缩</a></li></ol></details>
 <h1 id="zh-release-linro-v102制作可公开的源码包">Linro v1.0.2：制作可公开的源码包<a class="heading-link" href="#zh-release-linro-v102制作可公开的源码包" aria-label="本节链接">#</a></h1>
 <p><a href="#en-release">English</a> · <a href="#zh-security">安全检查</a> · <a href="#zh-licensing">许可证</a></p>
-<p>把发布目录想成准备交给别人的干净行李箱：放源代码、公共模板、文档和许可，不放自己家里的钥匙、账户配置或数据库。<strong>不要直接压缩已经部署过的整个工作目录。</strong></p>
-<h2 id="zh-release-1-在干净源码副本里准备">1. 在干净源码副本里准备<a class="heading-link" href="#zh-release-1-在干净源码副本里准备" aria-label="本节链接">#</a></h2>
-<p>保留运营实例的私有配置；另用公共模板制作发布包。<code>deployment.example.json</code> 和两份 Wrangler 模板应保留不可部署的示例值。根账户 ID、数据库 ID、邮箱和真实主机不应从运营目录带进来。</p>
-<p>安装依赖后，按顺序运行：</p>
+<p>当前发布版本为 <strong>v1.0.2</strong>。公开说明见<a href="#zh-changelog">更新摘要</a>。在独立副本中使用未填写的公共配置和锁定依赖，保留实际部署目录中的配置、数据库和密钥。</p>
+<h2 id="zh-release-1-核对公开文件">1. 核对公开文件<a class="heading-link" href="#zh-release-1-核对公开文件" aria-label="本节链接">#</a></h2>
+<ul>
+<li><a href="#zh-changelog">更新摘要</a> 与 <a href="#en-changelog">English highlights</a> 只记录面向使用者的变更及升级要点。维护记录、日志和备份放在发布目录之外。</li>
+<li>业务示例使用 <code>example.com</code>、<code>example.net</code>、<code>example.org</code> 或 <code>.example</code>。IP 示例使用文档专用地址。本地开发使用回环地址。测试包含私网、保留网段及符合 Cloudflare Access 格式的模拟值，用于离线校验，不对应某个已配置的部署。</li>
+<li>保留 Cloudflare 官方 API、项目公开页面、依赖注册表和上游许可署名。检查演示资源、图片元数据与拟发布的提交历史。已跟踪的配置即使后来加入忽略清单也仍需单独检查。</li>
+</ul>
+<h2 id="zh-release-2-重建并验证">2. 重建并验证<a class="heading-link" href="#zh-release-2-重建并验证" aria-label="本节链接">#</a></h2>
+<p>变更管理界面、演示数据或地图资源后运行 <code>npm run build:demo</code>。依赖或打包方式变化后，运行 <code>node scripts/build-ui-notices.mjs</code> 更新浏览器许可清单。该命令对 Admin 和演示执行内存构建，不写入两套页面产物。</p>
+<p>修改 README、手册或许可后运行 <code>npm run build:docs</code>。它重建 <code>docs/index.html</code>，并把项目许可、NOTICE、三份独立 MIT 通知和合并的浏览器许可清单同步至 <code>docs/licenses/</code>。保留整个发布目录，以便离线阅读时也能打开示例和 Markdown 原文。</p>
+<p>在完整源码目录中检查以下命令，运行前确认两份 Wrangler 文件仍是公共模板。</p>
 <pre><code class="language-bash">npm ci
+npm run toolchain:versions
 npm run check
 npm run format:check
 npm test
 npm run test:runtime
 npm run build
 npm run build:demo
-npm run build:docs
+node scripts/build-ui-notices.mjs --check
+npm run build:docs -- --check
 npm run test:browser
 npm run deploy:dry-run
 </code></pre>
-<p>有合适本地运行环境时，再运行 <code>npm run test:disconnect</code> 验证真实连接取消。浏览器测试需要可执行的 Chrome / Chromium；未运行或环境失败须如实记录，不等于通过。上面没有正式部署命令，dry-run 也不切换线上流量。</p>
-<h2 id="zh-release-2-让源码与文档副本保持一致">2. 让源码与文档副本保持一致<a class="heading-link" href="#zh-release-2-让源码与文档副本保持一致" aria-label="本节链接">#</a></h2>
-<ul>
-<li>修改 <code>apps/demo/</code> 或共享管理界面后，重建 <code>docs/demo/</code>。</li>
-<li>修改 README、手册 Markdown 或许可原件后，运行 <code>npm run build:docs</code>。生成器重建 <code>docs/index.html</code>，并把 <code>LICENSE</code>、<code>NOTICE</code> 和两份 MIT 通知逐字节同步到 <code>docs/licenses/</code>。离线分发时将该目录与 <code>index.html</code> 放在一起。</li>
-<li>离线 HTML 由 Markdown 生成，不再手工维护另一套正文；Markdown 解析依赖只用于构建。</li>
-<li>核对两种语言的版本、命令、链接、字段和限制。涉及旧版本时，说明与当前版本的升级或兼容关系。</li>
-</ul>
-<p>发布文档应讲使用、开发和运维方法，不包含内部任务指令、对话记录、真实机器路径、审核证据或敏感截图。</p>
+<p>Linux 上另运行 <code>npm run test:disconnect</code> 验证连接取消。浏览器测试需要 Chrome 或 Chromium，可以用 <code>CFL_CHROMIUM_PATH</code> 指定浏览器。模拟发布只构建 Worker，不会切换流量。</p>
 <h2 id="zh-release-3-生成发布目录">3. 生成发布目录<a class="heading-link" href="#zh-release-3-生成发布目录" aria-label="本节链接">#</a></h2>
 <pre><code class="language-bash">npm run package:source
 </code></pre>
@@ -2512,12 +2646,12 @@ npm run deploy:dry-run
 <p>发布目录里的 <code>MANIFEST.sha256</code> 记录除自身外每个文件的哈希。它能发现内容是否改变，不能证明作者身份。在对应发布目录中执行：</p>
 <pre><code class="language-bash">sha256sum -c MANIFEST.sha256
 </code></pre>
-<p>Windows 可使用兼容清单的 SHA-256 工具，或逐项用 <code>Get-FileHash -Algorithm SHA256</code> 核对。修改任意文件后都应重新打包、重新生成清单，不手改某个哈希蒙混通过。</p>
+<p>Windows 可使用兼容清单的 SHA-256 工具，或逐项用 <code>Get-FileHash -Algorithm SHA256</code> 核对。修改发行文件后，重新打包并核对新清单。</p>
 <p>只压缩已审阅的输出目录。独立文档包若有自己的清单，那份清单只属于文档包，不能拿来替换完整源码清单。必须保留 <code>LICENSE</code>、<code>NOTICE</code> 和 <code>LICENSES/</code> 的通知。上传 GitHub Release 或设置 <code>source_url</code> 前，确认文件确实对应要运行的版本。</p>
 </article>
 <article id="zh-sources" data-page="sources" data-language="zh" lang="zh-CN" aria-label="源码导航">
 <p class="source-link"><a href="SOURCES.md">查看 Markdown 原文</a></p>
-<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-sources-在源码里找什么">在源码里找什么？</a></li><li class="depth-2"><a href="#zh-sources-cloudflare-官方资料">Cloudflare 官方资料</a></li></ol></details>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-sources-在源码里找什么">在源码里找什么？</a></li><li class="depth-2"><a href="#zh-sources-cloudflare-官方资料">Cloudflare 官方资料</a></li><li class="depth-2"><a href="#zh-sources-实时监控的地图数据">实时监控的地图数据</a></li></ol></details>
 <h1 id="zh-sources-linro-v102-文档与源码导航">Linro v1.0.2 文档与源码导航<a class="heading-link" href="#zh-sources-linro-v102-文档与源码导航" aria-label="本节链接">#</a></h1>
 <p><a href="#en-sources">English</a> · <a href="#zh-guide">部署指南</a> · <a href="#zh-api">API</a></p>
 <p>不确定文档里的某句话从哪里来？先找本版源码，再查 Cloudflare 平台资料。应用的字段、默认值与命令以随包 <strong>v1.0.2</strong> 为准；平台的套餐、界面与限制以当前官方说明为准。</p>
@@ -2530,6 +2664,10 @@ npm run deploy:dry-run
 </tr>
 </thead>
 <tbody><tr>
+<td>公开更新摘要</td>
+<td><a href="#zh-changelog">当前版本</a></td>
+</tr>
+<tr>
 <td>版本、Node 要求、可执行命令</td>
 <td><code>package.json</code>、<code>package-lock.json</code>、<code>packages/shared/src/platform.ts</code></td>
 </tr>
@@ -2555,7 +2693,15 @@ npm run deploy:dry-run
 </tr>
 <tr>
 <td>管理界面、导入导出</td>
-<td><code>apps/admin/src/web/</code></td>
+<td><code>apps/admin/src/web/</code>，交互细节见<a href="#zh-design">设计说明</a></td>
+</tr>
+<tr>
+<td>实时监控与演示数据</td>
+<td><code>apps/admin/src/web/pages/MonitorPage.tsx</code>、<code>apps/admin/src/web/monitor/</code>、<code>packages/shared/data/</code>、<code>apps/demo/src/store.mjs</code></td>
+</tr>
+<tr>
+<td>前端依赖与许可</td>
+<td><code>scripts/build-ui-notices.mjs</code>、<code>package-lock.json</code>、<a href="./licenses/UI-Notices.txt">浏览器依赖通知</a></td>
 </tr>
 <tr>
 <td>静态演示</td>
@@ -2563,7 +2709,7 @@ npm run deploy:dry-run
 </tr>
 <tr>
 <td>数据库结构与升级</td>
-<td><code>migrations/0001_initial.sql</code> 至 <code>0006_destination_hosts_and_archive.sql</code></td>
+<td><code>migrations/0001_initial.sql</code> 至 <code>0007_link_edit_version.sql</code></td>
 </tr>
 <tr>
 <td>离线文档生成</td>
@@ -2631,7 +2777,7 @@ npm run deploy:dry-run
 </tr>
 <tr>
 <td>Radar 令牌与 ASN</td>
-<td><a href="https://developers.cloudflare.com/radar/get-started/first-request/">First request</a> · <a href="https://developers.cloudflare.com/api/resources/radar/subresources/entities/subresources/asns/methods/get/">ASN API</a></td>
+<td><a href="https://developers.cloudflare.com/radar/get-started/first-request/">First request</a> · <a href="https://developers.cloudflare.com/api/radar/entities/asns/methods/get/">ASN API</a></td>
 </tr>
 <tr>
 <td>限流行为</td>
@@ -2639,7 +2785,7 @@ npm run deploy:dry-run
 </tr>
 <tr>
 <td>版本上传与上线</td>
-<td><a href="https://developers.cloudflare.com/workers/configuration/versions-and-deployments/">Versions and deployments</a></td>
+<td><a href="https://developers.cloudflare.com/workers/versions-and-deployments/">Versions and deployments</a></td>
 </tr>
 <tr>
 <td>静态资源计费</td>
@@ -2648,44 +2794,60 @@ npm run deploy:dry-run
 </tbody></table>
 </div>
 <p>这些资料说明平台机制，不证明某个真实部署已经配置正确。仍需核对自己的账户、绑定、DNS、身份策略和用量。</p>
+<h2 id="zh-sources-实时监控的地图数据">实时监控的地图数据<a class="heading-link" href="#zh-sources-实时监控的地图数据" aria-label="本节链接">#</a></h2>
+<p><code>packages/shared/data/cloudflare-colos.json</code> 记录了 2026-12-10 核对的节点代码和城市名称。节点代码取自 Cloudflare Status 的地理区域组件。当同一国家或地区有唯一匹配且未标记为关闭的 IATA 机场时，地图使用该机场的公开坐标作为参考。这些坐标只用于地图定位。 <a href="https://www.cloudflarestatus.com/api/v2/components.json">Cloudflare Status 组件 API</a> · <a href="https://github.com/davidmegginson/ourairports-data/blob/c1720553ddbf2cb743b1ddc01b5092f9a0e59a79/airports.csv">OurAirports 坐标快照</a> · <a href="https://ourairports.com/data/">OurAirports 公有领域声明</a></p>
+<p>中国大陆节点属于单独订阅的 China Network。内置快照省略大陆节点和无法核实机场位置的节点，预览与静态演示共享这份快照。真实请求的统计和访问记录仍保留对应的 colo。 <a href="https://developers.cloudflare.com/china-network/">Cloudflare China Network</a></p>
+<p>昼夜纹理取自锁定的 <code>three-globe@2.45.7</code> 包中 <code>example/img/earth-day.jpg</code> 和 <code>example/img/earth-night.jpg</code>，由构建工具复制为带指纹的本地资源。可对照<a href="https://github.com/vasturiano/three-globe/blob/master/example/day-night-cycle/index.html">上游昼夜示例</a>。该路径说明文件来源，无法据此认定原始摄影者或图像另有公有领域授权。<code>monitor-preview-origins.json</code> 用于生成模拟访问，不代表真实用户或请求路由。</p>
 <p>许可证权威原文见 <a href="./licenses/LICENSE.txt">LICENSE</a>，第三方归属见 <a href="./licenses/NOTICE.txt">NOTICE</a>，操作说明见 <a href="#zh-licensing">LICENSING</a>。</p>
 </article>
 <article id="zh-licensing" data-page="licensing" data-language="zh" lang="zh-CN" aria-label="许可证说明">
 <p class="source-link"><a href="LICENSING.md">查看 Markdown 原文</a></p>
-<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-licensing-哪些许可需要一起保留">哪些许可需要一起保留？</a></li><li class="depth-2"><a href="#zh-licensing-对外提供服务时源码入口有什么用">对外提供服务时，源码入口有什么用？</a></li><li class="depth-2"><a href="#zh-licensing-地址怎么填">地址怎么填？</a></li></ol></details>
+<details class="page-toc"><summary>本页目录</summary><ol><li class="depth-2"><a href="#zh-licensing-发行文件需要保留什么">发行文件需要保留什么？</a></li><li class="depth-2"><a href="#zh-licensing-如何复核依赖">如何复核依赖？</a></li><li class="depth-2"><a href="#zh-licensing-对外提供服务时源码入口有什么用">对外提供服务时，源码入口有什么用？</a></li><li class="depth-2"><a href="#zh-licensing-地址怎么填">地址怎么填？</a></li></ol></details>
 <h1 id="zh-licensing-linro-v102-许可证与对应源码">Linro v1.0.2 许可证与对应源码<a class="heading-link" href="#zh-licensing-linro-v102-许可证与对应源码" aria-label="本节链接">#</a></h1>
 <p><a href="#en-licensing">English</a> · <a href="#zh-readme">README</a> · <a href="#zh-release">发布说明</a></p>
-<p>可以把开源许可证理解为使用和分发软件时要遵守的规则。Linro 的规则是 <strong>AGPL-3.0-only</strong>，即 GNU Affero General Public License 第 3 版，不含“或更新版本”。完整条款在 <a href="./licenses/LICENSE.txt">LICENSE</a>；本页帮助你找到要做的事，不替代原文。</p>
-<h2 id="zh-licensing-哪些许可需要一起保留">哪些许可需要一起保留？<a class="heading-link" href="#zh-licensing-哪些许可需要一起保留" aria-label="本节链接">#</a></h2>
+<p>Linro 整体采用 <strong>AGPL-3.0-only</strong>，即 GNU Affero General Public License 第 3 版。以仓库的 <a href="./licenses/LICENSE.txt">LICENSE</a> 为准，不含“或更新版本”。项目的 <a href="./licenses/NOTICE.txt">NOTICE</a> 记录改编和署名。第三方组件仍适用各自的许可证。</p>
+<h2 id="zh-licensing-发行文件需要保留什么">发行文件需要保留什么？<a class="heading-link" href="#zh-licensing-发行文件需要保留什么" aria-label="本节链接">#</a></h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>内容</th>
-<th>在哪里看</th>
+<th>版本及许可通知</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Linro 整体</td>
-<td><a href="./licenses/LICENSE.txt">AGPL-3.0-only</a></td>
+<td>Linro</td>
+<td><a href="./licenses/LICENSE.txt">AGPL-3.0-only 原文</a> · <a href="./licenses/NOTICE.txt">NOTICE</a></td>
 </tr>
 <tr>
 <td>TailAdmin React 适配</td>
-<td><a href="./licenses/TailAdmin-MIT.txt">MIT 通知</a>，上游固定修订见 <a href="./licenses/NOTICE.txt">NOTICE</a></td>
+<td>v2.4.0，固定修订见 NOTICE。<a href="./licenses/TailAdmin-MIT.txt">MIT 原文</a></td>
 </tr>
 <tr>
-<td>Recharts</td>
-<td><a href="./licenses/Recharts-MIT.txt">MIT 通知</a></td>
+<td>Recharts 和 Globe.gl</td>
+<td><a href="./licenses/Recharts-MIT.txt">Recharts 3.10.1</a> 与 <a href="./licenses/GlobeGL-MIT.txt">Globe.gl 2.46.2</a> 均为 MIT</td>
 </tr>
 <tr>
-<td>其他依赖</td>
-<td>各依赖自己的许可证，以及随包锁文件记录的版本</td>
+<td>React 与交互组件</td>
+<td>React、React DOM、React Is 19.3.0，dnd kit 核心 6.3.1、排序 10.0.0、工具 3.2.2，React DayPicker 10.0.3，均为 MIT</td>
+</tr>
+<tr>
+<td>地球与图表依赖</td>
+<td>three-globe 2.45.7、Three.js 0.187.0、D3 模块及其他实际打包依赖，见<a href="./licenses/UI-Notices.txt">完整清单与文本</a></td>
+</tr>
+<tr>
+<td>样式及构建辅助</td>
+<td>Tailwind CSS 4.3.3、Vite 7.3.8 核心许可，以及此前随包保留的 tslib 0BSD 文本，见同一清单</td>
 </tr>
 </tbody></table>
 </div>
-<p>MIT 内容仍保留自己的通知，不能因此把 Linro 整体改称 MIT。<code>LICENSE</code>、<code>NOTICE</code>、<code>LICENSES/</code> 中的权利人署名不是需要删除的私人资料。不要改写权威许可文本，也不要自行新增例外授权。包内未包含 TailAdmin Pro 或 ApexCharts，不代表已经逐一审查所有传递依赖的许可义务。</p>
+<p>当前 Admin 与静态演示各有 67 个 npm 包贡献了浏览器 JavaScript。两份清单相同，包含 47 个 MIT、17 个 ISC、一个 Apache-2.0、一个 Unlicense，以及一个可选 MPL-2.0 或 Apache-2.0 的包。清单按相同许可文本合并列出包名，保留 DOMPurify 的两份许可文本和 es-toolkit、h3-js 的附加通知。完整的依赖及版本关系仍以 <code>package-lock.json</code> 为准。</p>
+<p><code>scripts/monitor-vite.mjs</code> 在构建时移除 globe.gl、three-render-objects 和 float-tooltip 的运行时样式注入。地图图片和数据来源见<a href="#zh-sources">源码导航</a>。设计参考与实际引入的软件见<a href="#zh-design">界面设计</a>。单独分发演示时，请附上 <code>docs/licenses/</code> 和对应源码获取方式。</p>
+<h2 id="zh-licensing-如何复核依赖">如何复核依赖？<a class="heading-link" href="#zh-licensing-如何复核依赖" aria-label="本节链接">#</a></h2>
+<p>安装锁定依赖后，运行 <code>node scripts/build-ui-notices.mjs --check</code> 和 <code>npm run build:docs -- --check</code>。前者检查实际进入浏览器的模块和附加通知，后者核对离线手册和许可证副本。更新方法见<a href="#zh-release">发布说明</a>。</p>
+<p>Wrangler、TypeScript、Marked、Prettier 等开发工具不随浏览器 JavaScript 一起分发。若另行打包开发环境、平台二进制或依赖目录，请按实际分发内容另行核对。自动清单不判定许可兼容性，也不能证明每项素材的独立授权。</p>
 <h2 id="zh-licensing-对外提供服务时源码入口有什么用">对外提供服务时，源码入口有什么用？<a class="heading-link" href="#zh-licensing-对外提供服务时源码入口有什么用" aria-label="本节链接">#</a></h2>
 <p>AGPL 第 13 节涉及修改版本通过网络与用户交互时提供对应源码的要求。请按实际使用、修改和分发方式阅读完整条款，提供运行版本的完整对应源码及所需构建、安装材料。</p>
-<p>Linro 用 <code>source_url</code> 帮你展示这个入口：它映射到两个 Worker 的 <code>SOURCE_URL</code>，可出现在管理界面和公开保护页面，并在安全包装响应中添加 <code>Link</code> 头，关系为 <code>describedby</code>。</p>
+<p><code>source_url</code> 映射到两个 Worker 的 <code>SOURCE_URL</code>，可出现在管理界面和公开保护页面，并在安全包装响应中添加 <code>Link</code> 头，关系为 <code>describedby</code>。</p>
 <p><strong>填写地址不会自动上传或验证源码。</strong> 你需要自己确认地址可访问、内容对应运行版本，而且足以按说明构建。尽量指向固定标签、提交或发布包，不只指向不断变化的默认分支。</p>
 <h2 id="zh-licensing-地址怎么填">地址怎么填？<a class="heading-link" href="#zh-licensing-地址怎么填" aria-label="本节链接">#</a></h2>
 <p>地址需要 HTTPS，最长 2,048 字符；不含用户名、密码、查询参数、片段、空白或反斜线；不能用当前管理域名或短链域名。公共模板故意留空，<code>preflight</code> 会提醒，但不会代替许可判断。</p>
@@ -2696,18 +2858,27 @@ npm run deploy:dry-run
 <details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-readme-what-can-it-do">What can it do?</a></li><li class="depth-2"><a href="#en-readme-pick-your-starting-point">Pick your starting point</a></li><li class="depth-2"><a href="#en-readme-how-the-pieces-fit-together">How the pieces fit together</a></li><li class="depth-2"><a href="#en-readme-documentation">Documentation</a></li><li class="depth-2"><a href="#en-readme-contributing">Contributing</a></li><li class="depth-2"><a href="#en-readme-license">License</a></li></ol></details>
 <h1 id="en-readme-linro">Linro<a class="heading-link" href="#en-readme-linro" aria-label="Link to section">#</a></h1>
 <p><strong>Your own short links, on your own domains, with a Chinese and English dashboard.</strong></p>
-<p>Current release: <strong>v1.0.2</strong> · <a href="#zh-readme">简体中文</a></p>
+<p><strong>v1.0.2</strong> · <a href="#zh-readme">简体中文</a> · <a href="#en-changelog">Release highlights</a> · <a href="https://liying-official.github.io/Linro/?lang=en">Online handbook</a> · <a href="https://liying-official.github.io/Linro/demo/">Static demo</a></p>
 <p>A short link is a small signpost: <code>https://go.example.com/welcome</code> points visitors to a longer address. Linro lets you create that signpost, change its destination, and decide who can use it. It runs in your Cloudflare account; you do not maintain a traditional server.</p>
 <p><code>example.com</code>, <code>example.org</code>, and the other example addresses in this repository are placeholders. They do not identify the project&#39;s operator or a working deployment.</p>
 <h2 id="en-readme-what-can-it-do">What can it do?<a class="heading-link" href="#en-readme-what-can-it-do" aria-label="Link to section">#</a></h2>
 <ul>
-<li>Manage up to 50 public short-link domains from one dashboard.</li>
-<li>Create readable short codes, or let Linro generate one.</li>
-<li>Redirect visitors with 301, 302, 307, or 308; alternatively, show a small plain-text message.</li>
-<li>Add a password, an expiry time, an enable/disable switch, or a limit on authorized requests.</li>
-<li>Choose different destinations by country or continent.</li>
-<li>Import and export JSON/CSV, manage team roles, and review changes in an audit log.</li>
-<li>Add optional Analytics Engine statistics, KV route caching, and browser checks when you need them.</li>
+<li><p>Manage up to 50 public short-link domains from one dashboard.</p>
+</li>
+<li><p>Create readable short codes, or let Linro generate one.</p>
+</li>
+<li><p>Redirect visitors with 301, 302, 307, or 308; alternatively, show a small plain-text message.</p>
+</li>
+<li><p>Add a password, an expiry time, an enable/disable switch, or a limit on authorized requests.</p>
+</li>
+<li><p>Choose destinations by country or continent, reorder rules by keyboard or touch, and set expiry in the date picker.</p>
+</li>
+<li><p>Import and export JSON/CSV, manage team roles, and review changes in an audit log.</p>
+</li>
+<li><p>Review traffic estimates and sampled events in Live Monitor. Locate mapped visits on a globe or enter a local preview when analytics is off.</p>
+</li>
+<li><p>Add optional Analytics Engine statistics, KV route caching, and browser checks when you need them.</p>
+</li>
 </ul>
 <p>The dashboard is a <strong>shared team workspace</strong>. A Viewer can read the team&#39;s destinations and plain-text content. A password on a public short link does not hide its content from authorized dashboard members. See <a href="#en-security">security boundaries</a>.</p>
 <h2 id="en-readme-pick-your-starting-point">Pick your starting point<a class="heading-link" href="#en-readme-pick-your-starting-point" aria-label="Link to section">#</a></h2>
@@ -2747,7 +2918,6 @@ npm run local:init
 <p>These two commands install the locked dependencies and prepare private local settings. Follow the <a href="#en-guide-local-setup">remaining local steps</a> to build the dashboard, create local tables, and start both services. They do not deploy Linro to Cloudflare.</p>
 <p>For production, you also need a Cloudflare account, domains you control, a D1 database, and a Cloudflare Access application for dashboard login. The guide explains each part before using it.</p>
 <h2 id="en-readme-how-the-pieces-fit-together">How the pieces fit together<a class="heading-link" href="#en-readme-how-the-pieces-fit-together" aria-label="Link to section">#</a></h2>
-<p>Think of Linro as a small office:</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -2788,7 +2958,7 @@ npm run local:init
 </tr>
 <tr>
 <td><a href="#en-api">API reference</a></td>
-<td>Authentication, all 25 admin routes, fields, examples, and errors</td>
+<td>Authentication, all 26 admin method/path combinations, fields, examples, and errors</td>
 </tr>
 <tr>
 <td><a href="#en-demo">Demo</a></td>
@@ -2820,7 +2990,22 @@ npm run local:init
 <h2 id="en-readme-contributing">Contributing<a class="heading-link" href="#en-readme-contributing" aria-label="Link to section">#</a></h2>
 <p>Bug reports and pull requests are welcome. Include the version, what you expected, and a small example using fictional data. For a security problem, follow the <a href="#en-security-reporting">private reporting instructions</a>; keep credentials and user data out of public issues.</p>
 <h2 id="en-readme-license">License<a class="heading-link" href="#en-readme-license" aria-label="Link to section">#</a></h2>
-<p>Linro uses <a href="./licenses/LICENSE.txt">AGPL-3.0-only</a>. See the MIT notices for <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a> and <a href="./licenses/Recharts-MIT.txt">Recharts</a>, and <a href="./licenses/NOTICE.txt">NOTICE</a> for attribution. Read <a href="#en-licensing">Licensing and Corresponding Source</a> before publishing a modified deployment.</p>
+<p>Linro uses <a href="./licenses/LICENSE.txt">AGPL-3.0-only</a>. See the notices for <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a>, <a href="./licenses/Recharts-MIT.txt">Recharts</a>, <a href="./licenses/GlobeGL-MIT.txt">Globe.gl</a> and <a href="./licenses/UI-Notices.txt">browser dependency licenses and notices</a>, and <a href="./licenses/NOTICE.txt">NOTICE</a> for attribution. See the <a href="#en-design">Linro design guide</a> for interaction details. Read <a href="#en-licensing">Licensing and Corresponding Source</a> before publishing a modified deployment.</p>
+</article>
+<article id="en-changelog" data-page="changelog" data-language="en" lang="en" aria-label="Release highlights">
+<p class="source-link"><a href="CHANGELOG.en-US.md">Read the Markdown source</a></p>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-changelog-v102">v1.0.2</a></li></ol></details>
+<h1 id="en-changelog-linro-release-highlights">Linro release highlights<a class="heading-link" href="#en-changelog-linro-release-highlights" aria-label="Link to section">#</a></h1>
+<p><a href="#zh-changelog">简体中文</a> · <a href="#en-guide">User guide</a> · <a href="#en-guide-backup-and-upgrade">Upgrade</a></p>
+<h2 id="en-changelog-v102">v1.0.2<a class="heading-link" href="#en-changelog-v102" aria-label="Link to section">#</a></h2>
+<ul>
+<li><strong>Links</strong>　The editor flags conflicting updates. Imports validate each batch, and the server continues to enforce passwords and request limits.</li>
+<li><strong>Visitor checks</strong>　The optional VPN rule combines timezone checks, Radar network classification and server timing. The latency check requires five completed rounds on one WebSocket and an absolute difference of 55 ms or less in at least one round.</li>
+<li><strong>Analytics</strong>　Live Monitor separates request estimates from visit samples. Records without enough coordinates stay in the feed. Daily archiving has its own switch.</li>
+<li><strong>Interface</strong>　A date picker, sortable routing rules and reduced motion support improve editing. The header, mobile controls and globe toolbar accommodate more screen and text sizes.</li>
+<li><strong>Distribution</strong>　Updated the bilingual handbook, static demo, dependency lockfile and third-party notices.</li>
+</ul>
+<p><strong>Before upgrading</strong>　Back up D1, keep your resource bindings and secrets, and apply any pending migrations from <code>0001</code> through <code>0007</code>. The API remains at <code>/Linro/v1</code>. Older VPN proofs require a fresh check. See <a href="#en-protocol">Version and protocol</a>.</p>
 </article>
 <article id="en-guide" data-page="guide" data-language="en" lang="en" aria-label="Install and use">
 <p class="source-link"><a href="GUIDE.en-US.md">Read the Markdown source</a></p>
@@ -2862,7 +3047,7 @@ npm run local:init
 <tr>
 <td>Migration</td>
 <td>A numbered change to database tables</td>
-<td>Files <code>0001</code> through <code>0006</code> in <code>migrations/</code></td>
+<td>Files <code>0001</code> through <code>0007</code> in <code>migrations/</code></td>
 </tr>
 <tr>
 <td>Secret</td>
@@ -2891,7 +3076,7 @@ npm --version
 node -p &quot;require(&#39;./package.json&#39;).name + &#39; &#39; + require(&#39;./package.json&#39;).version&quot;
 npm ci
 </code></pre>
-<p>The project should report <code>linro 1.0.2</code>. <code>npm ci</code> installs exactly the dependency tree in <code>package-lock.json</code>; keep that lockfile. The project pins Wrangler <strong>4.132.0</strong>. To see the resolved Wrangler/Miniflare/workerd toolchain, run <code>npm run toolchain:versions</code>.</p>
+<p>The project should report <code>linro 1.0.2</code>. Keep <code>package-lock.json</code> so <code>npm ci</code> can install the locked versions. The project pins Wrangler <strong>4.172.1</strong>. Run <code>npm run toolchain:versions</code> to see the installed Wrangler, Miniflare, and workerd versions.</p>
 <p>If your system has <code>sha256sum</code>, you can check an untouched source release with <code>sha256sum -c MANIFEST.sha256</code> from its root. After your own edits, original manifest differences are expected; release packaging creates a new manifest.</p>
 <h3 id="en-guide-22-prepare-the-local-database-and-dashboard">2.2 Prepare the local database and dashboard<a class="heading-link" href="#en-guide-22-prepare-the-local-database-and-dashboard" aria-label="Link to section">#</a></h3>
 <pre><code class="language-bash">npm run local:init
@@ -3073,6 +3258,10 @@ npm run preflight
 <td><code>0006_destination_hosts_and_archive.sql</code></td>
 <td>Canonical destination hosts, race guards, and archive ordering index</td>
 </tr>
+<tr>
+<td><code>0007_link_edit_version.sql</code></td>
+<td>Advance the edit version on direct link maintenance to reject stale forms</td>
+</tr>
 </tbody></table>
 </div>
 <p>After confirming the target account/database, and backing up any existing data:</p>
@@ -3253,6 +3442,7 @@ curl -sS https://go.example.com/health
 <p>Start with 302 and <code>cache_ttl=0</code>. Browsers can remember permanent redirects such as 301/308; later edits cannot recall a response already stored by a visitor. Domain defaults affect future links that omit their own redirect code, not existing links.</p>
 <p>Editing uses a <code>version</code>, like a revision number on a shared document. If someone changes the link after you opened the form, a 409 conflict asks you to reload and compare changes. Do not blindly replay the old form with a new version number.</p>
 <p>Bulk enable/disable/delete handles at most ten items per API call and can partially succeed. Read the individual results. Disabled, expired, and exhausted filters can overlap; they are not separate parts that add up to the total.</p>
+<p>The expiry picker uses local browser time. Selecting a day in an empty field suggests 23:59:59. Apply writes the value back to the form. Reorder routing rules by touch or keyboard. If validation fails, check the highlighted field before submitting again.</p>
 <h3 id="en-guide-52-understand-destinations-and-query-parameters">5.2 Understand destinations and query parameters<a class="heading-link" href="#en-guide-52-understand-destinations-and-query-parameters" aria-label="Link to section">#</a></h3>
 <p>Targets are absolute HTTP(S) URLs. The final normalized URL must fit 4096 characters. Credentials, whitespace/control characters, backslashes, the admin hostname, and managed short-link hostnames are rejected. Private/local targets are denied unless the deployer explicitly allows an exact host. Validation does not fetch a destination or resolve its DNS.</p>
 <p>A query is the part after <code>?</code> in a URL. Forwarding only reviewed keys avoids passing arbitrary visitor data to the destination:</p>
@@ -3461,9 +3651,38 @@ npx wrangler secret put BROWSER_CHECK_SECRET --config apps/redirect/wrangler.jso
 </code></pre>
 <p>It runs a bounded read-only <code>SELECT 1</code>, without printing the token. Success does not prove the dataset has events. Do not place the credential in a command argument or tracked file. <a href="https://developers.cloudflare.com/analytics/analytics-engine/sql-api/">Analytics Engine SQL API</a></p>
 <p>A successful final business GET records a click; HEAD, password pages, browser pages, and intermediate verification responses do not. Policy rejections have separate counters. Counts are sampled weighted estimates, not unique people. Events omit raw IPs, full user agents, target URLs, text bodies, cookies, and passwords; referrers are reduced to hostnames.</p>
-<p>The dashboard uses one AE query. Full statistics use eight queries, at most two concurrently, within a shared ten-second deadline. Completed results may be reused for 15 seconds within one instance; permissions and selected-link existence are still checked. Frequent full-dashboard polling is unnecessary work.</p>
+<p>The dashboard uses one AE query. Full statistics normally use seven data queries, at most two concurrently, within a shared ten-second deadline. Completed results may be reused for 15 seconds within one instance; permissions and selected-link existence are still checked. Frequent full-dashboard polling is unnecessary work.</p>
+<p>On a new deployment, the table may not exist until the first write. The server recognizes explicit missing-table responses and can confirm ambiguous table-level diagnostics with <code>SHOW TABLES</code>. Confirmed absence gives empty statistics and holds the archive checkpoint. Investigate authentication, query and network errors separately.</p>
 <p>Daily archiving runs only when analytics and <code>analytics_rollup_enabled</code> are both on. Cron defaults to every 15 minutes; supported intervals are 5, 15, 30, 60, 360, and 1440 minutes. It initially archives the two most recent complete UTC days, processes up to 400 link/day groups per batch, saves progress, and catches up from the completed watermark. A completed window is normally rechecked after six hours; unchanged estimates do not rewrite daily rows.</p>
 <p>The D1 archive keeps daily click totals, not all live country/timezone/device dimensions. Disabling analytics leaves old archive rows readable. To inspect growth or choose retention periods, see <a href="#en-retention">Retention</a>. <code>available:false</code> and a query failure are different from zero clicks.</p>
+<p><span id="en-guide-live-monitor"></span>
+</p>
+<h4 id="en-guide-using-live-monitor">Using Live Monitor<a class="heading-link" href="#en-guide-using-live-monitor" aria-label="Link to section">#</a></h4>
+<p>Open Live Monitor with <code>analytics:read</code>. The default window is 60 minutes. Choose 15 or 30 minutes or filter by hostname and slug. With analytics available, a visible, unpaused page normally polls every 20 seconds. Sampling, ingestion and caching can delay updates.</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Requests, regions and pulse</td>
+<td>Weighted estimates include recorded successes and policy denials. The pulse covers the last 30 completed seconds.</td>
+</tr>
+<tr>
+<td>Visit feed</td>
+<td>Each request fetches up to 100 recent samples. The feed holds up to 60 rows. Its length does not measure requests per second.</td>
+</tr>
+<tr>
+<td>Globe</td>
+<td>Arcs require both visitor and edge locations. Airport coordinates are approximate map references. Unmapped samples remain in the feed. Without WebGL 2, the feed and charts remain available.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Selecting a mapped record temporarily stops rotation. Auto-orbit resumes according to the existing setting. Pausing updates disables the feed’s auto-scroll control without changing its saved choice for this view. Reduced motion still allows manual zoom.</p>
+<p>If analytics is off, the session flag reserves space for the notice. After the live endpoint confirms that configuration is incomplete, select preview to see synthetic events. Preview does not write to the production dataset. An authentication or permission error does not start preview.</p>
+<p>The details panel accepts a same-origin Fetch, SSE or WebSocket path that you supply. The example path requires your own implementation. During a pause, SSE and WebSocket retain up to 1,000 incoming records, overwriting the oldest first and reporting the dropped count on resume. See the <a href="#en-api">API</a> and <a href="#en-security-analytics-data">analytics privacy</a>.</p>
 <h3 id="en-guide-65-browser-timezone-collection-and-vpn-checks">6.5 Browser timezone collection and VPN checks<a class="heading-link" href="#en-guide-65-browser-timezone-collection-and-vpn-checks" aria-label="Link to section">#</a></h3>
 <p>Global collection defaults off. Its effective public flow needs <code>browser_timezone_enabled: true</code>, Analytics enabled, a working writer binding, and a valid browser-check root. An individual link&#39;s <code>block_vpn</code> runs independently of the global collection switch.</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -3499,10 +3718,11 @@ npx wrangler secret put BROWSER_CHECK_SECRET --config apps/redirect/wrangler.jso
 <p>Before enabling <code>block_vpn</code>, give Redirect a read-only Radar token with <strong>Account → Radar → Read</strong>:</p>
 <pre><code class="language-bash">npx wrangler secret put RADAR_API_TOKEN --config apps/redirect/wrangler.jsonc
 </code></pre>
-<p>The Worker checks Tor and the visitor ASN before the password page; only ASNs in the Radar categories <code>ACCESS_ISP</code> and <code>ORGANIZATION</code> proceed. Classification lookups have bounded caching, concurrency sharing, and failure cooldowns. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be strictly below 55 ms. Exactly 55 ms does not qualify. Missing/unverifiable RTT also denies it. <a href="https://developers.cloudflare.com/radar/get-started/first-request/">Radar setup</a></p>
+<p>The Worker checks Tor and the visitor ASN before the password page; only ASNs in the Radar categories <code>ACCESS_ISP</code> and <code>ORGANIZATION</code> proceed. Classification lookups have bounded caching, concurrency sharing, and failure cooldowns. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be at most 55 ms. Missing/unverifiable RTT also denies it. <a href="https://developers.cloudflare.com/radar/get-started/first-request/">Radar setup</a></p>
 <p>The browser reports <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>. The server compares normalized timezone identifiers with <code>request.cf.timezone</code>, not just today&#39;s UTC offset. <code>request.cf.country === &#39;T1&#39;</code> is the Tor signal. Self-reported timezone is untrusted. Travel, system settings, shared networks, device load, and geolocation mistakes can cause false positives. Unknown timezone is not proof of VPN use, but <code>block_vpn</code> rejects it.</p>
 <p>A check page leads to a same-origin POST, a short-lived proof cookie, and a fresh GET with current D1 checks. Proof expires within the original 120-second challenge window. There is no server-side one-use consumption table; do not describe it as absolutely replay-proof. JavaScript/cookies are needed for the intended flow. HEAD skips collection-only JavaScript, but a VPN-protected HEAD without valid proof returns 403.</p>
 <p>Browser checking adds requests and latency. Use it where its policy is useful, not simply because it is available. A pre-challenge network denial returns a 403 result page and sends no RTT probe.</p>
+<p>Classified ASN results can be cached at the edge for up to 24 hours, unclassified results for up to five minutes. One WebSocket upgrade carries the five rounds, with four waits between rounds. The measurement window is at most 30 seconds and cannot extend the original challenge deadline.</p>
 <h3 id="en-guide-66-device-headers-and-rate-limits">6.6 Device headers and rate limits<a class="heading-link" href="#en-guide-66-device-headers-and-rate-limits" aria-label="Link to section">#</a></h3>
 <p>Device type defaults to <code>none</code>. Turn on <code>cloudflare_device_type_enabled</code> only when your platform configuration reliably generates and overwrites <code>CF-Device-Type</code>. The mapping is mobile/tablet → <code>mobile</code>, desktop → <code>pc</code>, otherwise <code>none</code>. A visitor-supplied header is not trustworthy device detection.</p>
 <p>Rate limits use application-defined keys per Cloudflare location, not strict global or daily quotas. Password attempts default to five per hashed-IP key per 60 seconds; shared exits can share a bucket. Keep all four namespaces distinct, including from other installations. A separately reviewed WAF rule for password POSTs can supplement the application limiter, subject to your account&#39;s features and cost; the project does not create WAF rules.</p>
@@ -3521,7 +3741,7 @@ npx wrangler secret put BROWSER_CHECK_SECRET --config apps/redirect/wrangler.jso
 <p><code>npm run backup</code> is a shorter wrapper with the fixed output name <code>Linro-backup.sql</code>; preserve an older backup before using that name again. Export can affect database availability while it runs, so schedule appropriately. Encrypt/protect the backup and practice restoring it. <a href="https://developers.cloudflare.com/d1/best-practices/import-export-data/">D1 import/export</a></p>
 <h3 id="en-guide-72-upgrade-an-existing-instance">7.2 Upgrade an existing instance<a class="heading-link" href="#en-guide-72-upgrade-an-existing-instance" aria-label="Link to section">#</a></h3>
 <p>Keep the old working copy available. Merge the new source into a separate working directory with your reviewed private settings. Preserve both Worker names, the account and D1 IDs, hostnames, Access settings, optional resource bindings, dataset, and existing root secrets. Do not replace them with public templates.</p>
-<p>Check all six migrations against the actual database. If all are already applied, this v1.0.2 patch needs no additional migration. Otherwise back up and apply pending migrations with the normal commands. Re-run checks, build, regular/runtime/browser tests, and dry run. <code>npm run deploy</code> does not create or migrate D1.</p>
+<p>Check all seven migrations against the actual database. Back up and apply pending migrations with the normal commands. Migration 0007 updates triggers and preserves stored links. Re-run checks, build, regular/runtime/browser tests, and dry run. <code>npm run deploy</code> does not create or migrate D1.</p>
 <p>For a normal reviewed deployment, use <code>npm run deploy</code> and verify both active Workers. Operators who need a separate upload/review/traffic-switch step can use Wrangler versions:</p>
 <pre><code class="language-bash">npx wrangler versions upload --config apps/admin/wrangler.jsonc --keep-vars --tag v1.0.2
 npx wrangler versions upload --config apps/redirect/wrangler.jsonc --keep-vars --tag v1.0.2
@@ -3729,10 +3949,10 @@ npm run verify:deployment -- --url https://go.example.com/health --family 4
 </article>
 <article id="en-api" data-page="api" data-language="en" lang="en" aria-label="API reference">
 <p class="source-link"><a href="API.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-api-1-make-a-valid-admin-request">1. Make a valid admin request</a></li><li class="depth-3"><a href="#en-api-11-base-address-and-authentication">1.1 Base address and authentication</a></li><li class="depth-3"><a href="#en-api-12-responses-and-errors">1.2 Responses and errors</a></li><li class="depth-3"><a href="#en-api-13-bodies-types-and-edit-versions">1.3 Bodies, types, and edit versions</a></li><li class="depth-3"><a href="#en-api-14-pagination">1.4 Pagination</a></li><li class="depth-3"><a href="#en-api-15-three-different-health-checks">1.5 Three different health checks</a></li><li class="depth-2"><a href="#en-api-2-fields-and-returned-objects">2. Fields and returned objects</a></li><li class="depth-3"><a href="#en-api-21-link-write-fields">2.1 Link write fields</a></li><li class="depth-3"><a href="#en-api-22-geographic-rules">2.2 Geographic rules</a></li><li class="depth-3"><a href="#en-api-23-link-read-object">2.3 Link read object</a></li><li class="depth-3"><a href="#en-api-24-other-read-objects">2.4 Other read objects</a></li><li class="depth-2"><a href="#en-api-3-admin-endpoints">3. Admin endpoints</a></li><li class="depth-3"><a href="#en-api-endpoint-map">Endpoint map</a></li><li class="depth-3"><a href="#en-api-31-get-session">3.1 GET /session</a></li><li class="depth-3"><a href="#en-api-32-get-summary">3.2 GET /summary</a></li><li class="depth-3"><a href="#en-api-33-get-links">3.3 GET /links</a></li><li class="depth-3"><a href="#en-api-34-post-links">3.4 POST /links</a></li><li class="depth-3"><a href="#en-api-35-get-linksid">3.5 GET /links/{id}</a></li><li class="depth-3"><a href="#en-api-36-patch-linksid">3.6 PATCH /links/{id}</a></li><li class="depth-3"><a href="#en-api-37-delete-linksid">3.7 DELETE /links/{id}</a></li><li class="depth-3"><a href="#en-api-38-post-linksimport">3.8 POST /links/import</a></li><li class="depth-3"><a href="#en-api-39-post-linksbulk">3.9 POST /links/bulk</a></li><li class="depth-3"><a href="#en-api-310-get-domains">3.10 GET /domains</a></li><li class="depth-3"><a href="#en-api-311-post-domains">3.11 POST /domains</a></li><li class="depth-3"><a href="#en-api-312-patch-domainsid">3.12 PATCH /domains/{id}</a></li><li class="depth-3"><a href="#en-api-313-delete-domainsid">3.13 DELETE /domains/{id}</a></li><li class="depth-3"><a href="#en-api-314-get-stats">3.14 GET /stats</a></li><li class="depth-3"><a href="#en-api-315-get-statsarchive">3.15 GET /stats/archive</a></li><li class="depth-3"><a href="#en-api-316-get-users">3.16 GET /users</a></li><li class="depth-3"><a href="#en-api-317-post-users">3.17 POST /users</a></li><li class="depth-3"><a href="#en-api-318-patch-usersid">3.18 PATCH /users/{id}</a></li><li class="depth-3"><a href="#en-api-319-get-tokens">3.19 GET /tokens</a></li><li class="depth-3"><a href="#en-api-320-post-tokens">3.20 POST /tokens</a></li><li class="depth-3"><a href="#en-api-321-delete-tokensid">3.21 DELETE /tokens/{id}</a></li><li class="depth-3"><a href="#en-api-322-get-audit">3.22 GET /audit</a></li><li class="depth-3"><a href="#en-api-323-get-settings">3.23 GET /settings</a></li><li class="depth-3"><a href="#en-api-324-patch-settings">3.24 PATCH /settings</a></li><li class="depth-3"><a href="#en-api-325-get-systemhealth">3.25 GET /system/health</a></li><li class="depth-2"><a href="#en-api-4-public-visitor-requests">4. Public visitor requests</a></li><li class="depth-3"><a href="#en-api-41-route-table">4.1 Route table</a></li><li class="depth-3"><a href="#en-api-42-final-responses-and-finite-counts">4.2 Final responses and finite counts</a></li><li class="depth-3"><a href="#en-api-43-password-post">4.3 Password POST</a></li><li class="depth-3"><a href="#en-api-44-browser-post-and-latency-probe">4.4 Browser POST and latency probe</a></li><li class="depth-3"><a href="#en-api-45-public-status-codes">4.5 Public status codes</a></li><li class="depth-2"><a href="#en-api-5-small-client-examples">5. Small client examples</a></li><li class="depth-3"><a href="#en-api-51-bash-read-your-session">5.1 Bash: read your session</a></li><li class="depth-3"><a href="#en-api-52-powershell-update-one-link-with-its-current-version">5.2 PowerShell: update one link with its current version</a></li><li class="depth-3"><a href="#en-api-53-browser-call-the-api-from-your-signed-in-admin-page">5.3 Browser: call the API from your signed-in admin page</a></li><li class="depth-3"><a href="#en-api-54-nodejs-bounded-read-only-client">5.4 Node.js: bounded read-only client</a></li><li class="depth-2"><a href="#en-api-6-error-reference">6. Error reference</a></li><li class="depth-2"><a href="#en-api-7-implementation-map">7. Implementation map</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-api-1-make-a-valid-admin-request">1. Make a valid admin request</a></li><li class="depth-3"><a href="#en-api-11-base-address-and-authentication">1.1 Base address and authentication</a></li><li class="depth-3"><a href="#en-api-12-responses-and-errors">1.2 Responses and errors</a></li><li class="depth-3"><a href="#en-api-13-bodies-types-and-edit-versions">1.3 Bodies, types, and edit versions</a></li><li class="depth-3"><a href="#en-api-14-pagination">1.4 Pagination</a></li><li class="depth-3"><a href="#en-api-15-three-different-health-checks">1.5 Three different health checks</a></li><li class="depth-2"><a href="#en-api-2-fields-and-returned-objects">2. Fields and returned objects</a></li><li class="depth-3"><a href="#en-api-21-link-write-fields">2.1 Link write fields</a></li><li class="depth-3"><a href="#en-api-22-geographic-rules">2.2 Geographic rules</a></li><li class="depth-3"><a href="#en-api-23-link-read-object">2.3 Link read object</a></li><li class="depth-3"><a href="#en-api-24-other-read-objects">2.4 Other read objects</a></li><li class="depth-2"><a href="#en-api-3-admin-endpoints">3. Admin endpoints</a></li><li class="depth-3"><a href="#en-api-endpoint-map">Endpoint map</a></li><li class="depth-3"><a href="#en-api-31-get-session">3.1 GET /session</a></li><li class="depth-3"><a href="#en-api-32-get-summary">3.2 GET /summary</a></li><li class="depth-3"><a href="#en-api-33-get-links">3.3 GET /links</a></li><li class="depth-3"><a href="#en-api-34-post-links">3.4 POST /links</a></li><li class="depth-3"><a href="#en-api-35-get-linksid">3.5 GET /links/{id}</a></li><li class="depth-3"><a href="#en-api-36-patch-linksid">3.6 PATCH /links/{id}</a></li><li class="depth-3"><a href="#en-api-37-delete-linksid">3.7 DELETE /links/{id}</a></li><li class="depth-3"><a href="#en-api-38-post-linksimport">3.8 POST /links/import</a></li><li class="depth-3"><a href="#en-api-39-post-linksbulk">3.9 POST /links/bulk</a></li><li class="depth-3"><a href="#en-api-310-get-domains">3.10 GET /domains</a></li><li class="depth-3"><a href="#en-api-311-post-domains">3.11 POST /domains</a></li><li class="depth-3"><a href="#en-api-312-patch-domainsid">3.12 PATCH /domains/{id}</a></li><li class="depth-3"><a href="#en-api-313-delete-domainsid">3.13 DELETE /domains/{id}</a></li><li class="depth-3"><a href="#en-api-314-get-stats">3.14 GET /stats</a></li><li class="depth-3"><a href="#en-api-315-get-statslive">3.15 GET /stats/live</a></li><li class="depth-3"><a href="#en-api-316-get-statsarchive">3.16 GET /stats/archive</a></li><li class="depth-3"><a href="#en-api-317-get-users">3.17 GET /users</a></li><li class="depth-3"><a href="#en-api-318-post-users">3.18 POST /users</a></li><li class="depth-3"><a href="#en-api-319-patch-usersid">3.19 PATCH /users/{id}</a></li><li class="depth-3"><a href="#en-api-320-get-tokens">3.20 GET /tokens</a></li><li class="depth-3"><a href="#en-api-321-post-tokens">3.21 POST /tokens</a></li><li class="depth-3"><a href="#en-api-322-delete-tokensid">3.22 DELETE /tokens/{id}</a></li><li class="depth-3"><a href="#en-api-323-get-audit">3.23 GET /audit</a></li><li class="depth-3"><a href="#en-api-324-get-settings">3.24 GET /settings</a></li><li class="depth-3"><a href="#en-api-325-patch-settings">3.25 PATCH /settings</a></li><li class="depth-3"><a href="#en-api-326-get-systemhealth">3.26 GET /system/health</a></li><li class="depth-2"><a href="#en-api-4-public-visitor-requests">4. Public visitor requests</a></li><li class="depth-3"><a href="#en-api-41-route-table">4.1 Route table</a></li><li class="depth-3"><a href="#en-api-42-final-responses-and-finite-counts">4.2 Final responses and finite counts</a></li><li class="depth-3"><a href="#en-api-43-password-post">4.3 Password POST</a></li><li class="depth-3"><a href="#en-api-44-browser-post-and-latency-probe">4.4 Browser POST and latency probe</a></li><li class="depth-3"><a href="#en-api-45-public-status-codes">4.5 Public status codes</a></li><li class="depth-2"><a href="#en-api-5-small-client-examples">5. Small client examples</a></li><li class="depth-3"><a href="#en-api-51-bash-read-your-session">5.1 Bash: read your session</a></li><li class="depth-3"><a href="#en-api-52-powershell-update-one-link-with-its-current-version">5.2 PowerShell: update one link with its current version</a></li><li class="depth-3"><a href="#en-api-53-browser-call-the-api-from-your-signed-in-admin-page">5.3 Browser: call the API from your signed-in admin page</a></li><li class="depth-3"><a href="#en-api-54-nodejs-bounded-read-only-client">5.4 Node.js: bounded read-only client</a></li><li class="depth-2"><a href="#en-api-6-error-reference">6. Error reference</a></li><li class="depth-2"><a href="#en-api-7-implementation-map">7. Implementation map</a></li></ol></details>
 <h1 id="en-api-linro-v102-api-reference">Linro v1.0.2 API reference<a class="heading-link" href="#en-api-linro-v102-api-reference" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-api">简体中文</a> · <a href="#en-guide">Setup and usage</a> · <a href="#en-security">Security</a></p>
-<p>An API is the dashboard&#39;s set of buttons for programs. A <strong>path</strong> chooses the button, an HTTP <strong>method</strong> chooses read/create/change/delete, and a JSON <strong>body</strong> supplies its fields. This reference describes all <strong>25 admin method/path combinations</strong> in v1.0.2, plus the public visitor flow.</p>
+<p>An API is the dashboard&#39;s set of buttons for programs. A <strong>path</strong> chooses the button, an HTTP <strong>method</strong> chooses read/create/change/delete, and a JSON <strong>body</strong> supplies its fields. This reference describes all <strong>26 admin method/path combinations</strong> in v1.0.2, plus the public visitor flow.</p>
 <p>Start with authentication and a read-only <code>/session</code> call. Then use the endpoint and field tables for your integration. All example domains, email addresses, UUIDs, and records are fictional. Replace IDs with values returned by your own instance; never use documentation examples as credentials.</p>
 <p><span id="en-api-conventions"></span>
 </p>
@@ -3828,7 +4048,7 @@ npm run verify:deployment -- --url https://go.example.com/health --family 4
 </tbody></table>
 </div>
 <p><code>page</code> defaults to 1 and is 1–100000; <code>limit</code> defaults to 25 and is 1–100. A supplied cursor is at most 512 code units. Cursor mode must not include <code>page</code>; page mode must not include <code>cursor</code>. An invalid mode/mix returns <code>invalid_pagination</code>, and malformed cursor data returns <code>invalid_cursor</code>. Treat returned cursors as opaque strings and keep the same filters while continuing. A null <code>next_cursor</code> means no further page was found. Lists are not transaction snapshots.</p>
-<p>For <code>/links</code>, <code>include_total=true|false</code> controls an exact count in either mode; its default is true for page mode and false for cursor mode. <code>/audit</code> includes <code>total</code> only in page mode. <code>/stats/archive</code> never includes <code>total</code>. Domains/users/tokens/settings return arrays without these paging fields.</p>
+<p>For <code>/links</code>, <code>include_total=true|false</code> controls an exact count in either mode; its default is true for page mode and false for cursor mode. <code>/audit</code> includes <code>total</code> only in page mode. <code>/stats/archive</code> never includes <code>total</code>. Domains, users, tokens and settings return arrays without these paging fields.</p>
 <h3 id="en-api-15-three-different-health-checks">1.5 Three different health checks<a class="heading-link" href="#en-api-15-three-different-health-checks" aria-label="Link to section">#</a></h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -4175,6 +4395,11 @@ npm run verify:deployment -- --url https://go.example.com/health --family 4
 <td>No</td>
 </tr>
 <tr>
+<td><code>GET /stats/live</code></td>
+<td><code>analytics:read</code></td>
+<td>No</td>
+</tr>
+<tr>
 <td><code>GET /stats/archive</code></td>
 <td><code>analytics:read</code></td>
 <td>No</td>
@@ -4484,48 +4709,56 @@ npm run verify:deployment -- --url https://go.example.com/health --family 4
 }
 </code></pre>
 <p><code>clicks</code> counts sampled weighted successful business GETs, not unique people. Final redirects and final text count; HEAD and intermediate pages do not. Browser-reported timezone remains untrusted even when included in statistics.</p>
-<p>Full view runs eight queries in pairs, at most two at once, under one ten-second deadline. Completed results are cached for 15 seconds within an instance, capped at 16 selections; every caller still passes authentication and selected-ID checks. Provider HTTP/JSON/count failure returns 502 <code>analytics_query_failed</code>; deadline returns 504 <code>analytics_timeout</code>; caller cancellation can produce 408 <code>request_aborted</code> and stop later queries.</p>
-<h3 id="en-api-315-get-statsarchive">3.15 GET /stats/archive<a class="heading-link" href="#en-api-315-get-statsarchive" aria-label="Link to section">#</a></h3>
+<p>Full view normally runs seven data queries in batches, at most two concurrently, under one ten-second deadline. A table-level diagnostic can trigger an additional <code>SHOW TABLES</code> check. Completed results are cached for 15 seconds within an instance, capped at 16 selections; every caller still passes authentication and selected-ID checks. Provider HTTP/JSON/count failure returns 502 <code>analytics_query_failed</code>; deadline returns 504 <code>analytics_timeout</code>; caller cancellation can produce 408 <code>request_aborted</code> and stop later queries.</p>
+<h3 id="en-api-315-get-statslive">3.15 GET /stats/live<a class="heading-link" href="#en-api-315-get-statslive" aria-label="Link to section">#</a></h3>
+<p>Requires <code>analytics:read</code>. Optional <code>minutes</code> is 1–60 (default 15), <code>limit</code> is 1–100 (default 50), and <code>link</code> selects events recorded for a <code>hostname/slug</code>. When Analytics Engine is configured, the response includes <code>available:true</code>, <code>source:&quot;cloudflare_analytics_engine&quot;</code>, <code>sampled:true</code>, <code>minutes</code>, <code>events</code>, <code>estimates</code>, and <code>viewer_edge</code>.</p>
+<ul>
+<li><code>events</code> contains up to <code>limit</code> recent samples. Each event includes an opaque <code>id</code>, its recorded time in milliseconds, hostname, slug, outcome, and available geographic metadata. Missing coordinates are <code>null</code>. Events without a usable edge map reference still appear in the feed. The response omits raw visitor IPs. Legacy samples without an original ID receive IDs based on their occurrences within the snapshot.</li>
+<li><code>estimates.total</code> and <code>estimates.countries</code> use <code>SUM(_sample_interval)</code> for estimated request totals and country counts. <code>estimates.pulse.end_second</code> is the Unix second of the last bucket, and <code>requests</code> holds 30 estimated counts in ascending time order. These aggregates cover the full selected range independently of <code>limit</code>.</li>
+</ul>
+<p>With analytics active, a visible, unpaused monitor normally polls every 20 seconds. A Worker instance can reuse samples and estimates independently for 20 seconds. Changing <code>limit</code> can reuse estimates for the same time range and link. Incomplete analytics configuration returns <code>available:false</code> and an empty <code>events</code> array. An explicit missing-table response, or a valid <code>SHOW TABLES</code> result confirming a table-level error, yields empty statistics. The daily rollup waits until the table can be queried before advancing its checkpoint. Rate limiting returns <code>429</code> with <code>Retry-After</code>. <a href="https://developers.cloudflare.com/analytics/analytics-engine/sql-api/">Analytics Engine SQL</a></p>
+<p>The UI starts with 60 minutes and requests up to 100 samples. An unconfigured instance is retried after 60 seconds. <code>viewer_edge</code> is derived separately for the current request, can be <code>null</code> and is excluded from shared results. Event fields also include <code>city</code>, <code>colo</code>, <code>agent</code> (a browser category), <code>device</code>, <code>event_type</code> and <code>status_code</code>. Times use milliseconds, but multiple events can share the same source second. Use the event ID for identity.</p>
+<h3 id="en-api-316-get-statsarchive">3.16 GET /stats/archive<a class="heading-link" href="#en-api-316-get-statsarchive" aria-label="Link to section">#</a></h3>
 <p>Requires <code>analytics:read</code>. Supports page/cursor pagination and the same ID selection rules as <code>/stats</code>. It has <strong>no <code>days</code> date filter</strong> and no total count.</p>
 <p>Page-mode example:</p>
 <pre><code class="language-json">{&quot;items&quot;:[],&quot;sampled&quot;:true,&quot;page&quot;:1,&quot;limit&quot;:25,&quot;link_ids&quot;:null,&quot;dimension_detail_available&quot;:false}
 </code></pre>
 <p>Cursor mode replaces <code>page</code> with <code>next_cursor</code>. Rows are ordered by descending <code>date</code>, then ascending <code>link_id</code>. Items are DailyStat objects for links that still exist. The archive contains D1 daily totals already written by rollup, not live country/device/timezone/VPN dimensions. It remains readable after Analytics is disabled and is not an automatic fallback for <code>/stats</code>.</p>
-<h3 id="en-api-316-get-users">3.16 GET /users<a class="heading-link" href="#en-api-316-get-users" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-317-get-users">3.17 GET /users<a class="heading-link" href="#en-api-317-get-users" aria-label="Link to section">#</a></h3>
 <p>Requires <code>users:write</code> and an interactive session: effectively Owner. Returns User objects ordered by <code>created_at</code>, with no pagination and no Access subject. There is no single-user GET route. Owner-owned application tokens cannot call it.</p>
-<h3 id="en-api-317-post-users">3.17 POST /users<a class="heading-link" href="#en-api-317-post-users" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-318-post-users">3.18 POST /users<a class="heading-link" href="#en-api-318-post-users" aria-label="Link to section">#</a></h3>
 <p>Requires interactive Owner.</p>
 <pre><code class="language-json">{&quot;email&quot;:&quot;editor@example.com&quot;,&quot;display_name&quot;:&quot;Example editor&quot;,&quot;role&quot;:&quot;editor&quot;}
 </code></pre>
 <p>Accepts only <code>email</code>, <code>display_name</code>, <code>role</code>. Email is required, trimmed/lowercased, and limited to 254 code units. Name defaults empty, role defaults viewer, and the user starts enabled. <code>id</code>, <code>enabled</code>, <code>version</code>, and Access subject cannot be supplied.</p>
 <p>Returns <strong>201</strong> with User. Duplicate email is 409 <code>conflict</code>; unsupported role is 400 <code>invalid_role</code>. It does not send an invitation or create an Access policy. The user must also pass Access.</p>
-<h3 id="en-api-318-patch-usersid">3.18 PATCH /users/{id}<a class="heading-link" href="#en-api-318-patch-usersid" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-319-patch-usersid">3.19 PATCH /users/{id}<a class="heading-link" href="#en-api-319-patch-usersid" aria-label="Link to section">#</a></h3>
 <p>Requires interactive Owner. Accepts current <code>version</code>, <code>display_name</code>, <code>role</code>, <code>enabled</code>:</p>
 <pre><code class="language-json">{&quot;version&quot;:1,&quot;role&quot;:&quot;viewer&quot;,&quot;enabled&quot;:false}
 </code></pre>
 <p>Returns updated User. Email and Access subject are immutable through this API. Removing/demoting the final enabled Owner returns 409 <code>last_owner</code>; stale revision is 409, missing user 404. There is no DELETE route. Disabling a user blocks their later login and token use without deleting their public links.</p>
-<h3 id="en-api-319-get-tokens">3.19 GET /tokens<a class="heading-link" href="#en-api-319-get-tokens" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-320-get-tokens">3.20 GET /tokens<a class="heading-link" href="#en-api-320-get-tokens" aria-label="Link to section">#</a></h3>
 <p>Any interactive user may list their own tokens. No pagination; includes revoked records, ordered by descending creation time. Fields are the Token list item model above. The <code>prefix</code> is display-only; <code>scopes</code> is a JSON string. No full token, token hash, other-user identity, or last-used time is returned.</p>
-<h3 id="en-api-320-post-tokens">3.20 POST /tokens<a class="heading-link" href="#en-api-320-post-tokens" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-321-post-tokens">3.21 POST /tokens<a class="heading-link" href="#en-api-321-post-tokens" aria-label="Link to section">#</a></h3>
 <p>Any interactive user may create a token with scopes their current role can grant:</p>
 <pre><code class="language-json">{&quot;name&quot;:&quot;Example read client&quot;,&quot;scopes&quot;:[&quot;links:read&quot;,&quot;domains:read&quot;],&quot;expires_at&quot;:1795824000}
 </code></pre>
 <p>The timestamp is a fictional structural example. Compute a future time for a real call, such as <code>Math.floor(Date.now()/1000) + 7*86400</code>. Allowed expiry is at least 60 seconds and at most 365 days ahead.</p>
 <p>Only <code>name</code>, <code>scopes</code>, <code>expires_at</code> are allowed. Supply 1–5 scopes from <code>links:read</code>, <code>links:write</code>, <code>links:delete</code>, <code>domains:read</code>, <code>analytics:read</code>, limited by the user&#39;s role. Valid duplicates are removed; invalid/over-privileged scopes return 403 <code>invalid_scopes</code>. Fifty non-revoked records, including expired ones, cause 409 <code>token_limit</code>; revoke unused records first.</p>
 <p>Returns <strong>201</strong> with <code>id</code>, full <code>token</code>, <code>name</code>, <code>scopes</code> array, <code>expires_at</code>, <code>shown_once:true</code>. Save the token immediately in private secret storage. It cannot be recovered from a later list; if lost, revoke and recreate it.</p>
-<h3 id="en-api-321-delete-tokensid">3.21 DELETE /tokens/{id}<a class="heading-link" href="#en-api-321-delete-tokensid" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-322-delete-tokensid">3.22 DELETE /tokens/{id}<a class="heading-link" href="#en-api-322-delete-tokensid" aria-label="Link to section">#</a></h3>
 <p>Interactive user, own token only. No body/version. Returns <code>{&quot;revoked&quot;:true}</code>. Already-revoked, missing, or someone else&#39;s tokens all return 404 <code>not_found</code>; repeated revocation is not an always-200 operation. A token cannot call this route to revoke itself.</p>
-<h3 id="en-api-322-get-audit">3.22 GET /audit<a class="heading-link" href="#en-api-322-get-audit" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-323-get-audit">3.23 GET /audit<a class="heading-link" href="#en-api-323-get-audit" aria-label="Link to section">#</a></h3>
 <p>Requires <code>audit:read</code>, available to interactive Admin/Owner roles rather than token scopes. Page mode returns <code>items</code>, exact <code>total</code>, <code>page</code>, <code>limit</code>. Cursor mode returns <code>items</code>, <code>limit</code>, <code>next_cursor</code> without a count query. Order is descending <code>created_at</code>, then descending <code>id</code>.</p>
 <p>No server-side user/action/date filters are implemented. Parse each item&#39;s <code>details</code> JSON string if needed; sensitive fields have already been reduced/redacted.</p>
-<h3 id="en-api-323-get-settings">3.23 GET /settings<a class="heading-link" href="#en-api-323-get-settings" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-324-get-settings">3.24 GET /settings<a class="heading-link" href="#en-api-324-get-settings" aria-label="Link to section">#</a></h3>
 <p>Requires <code>settings:write</code> and interactive Owner. Returns all Setting objects sorted by key, including possible <code>analytics_rollup_…</code> internal records. Do not send the list back as a write body.</p>
-<h3 id="en-api-324-patch-settings">3.24 PATCH /settings<a class="heading-link" href="#en-api-324-patch-settings" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-325-patch-settings">3.25 PATCH /settings<a class="heading-link" href="#en-api-325-patch-settings" aria-label="Link to section">#</a></h3>
 <p>Requires interactive Owner. The only accepted field is:</p>
 <pre><code class="language-json">{&quot;site_name&quot;:&quot;Example team links&quot;}
 </code></pre>
 <p>Returns the saved <code>site_name</code>. It must be non-whitespace text of 1–80 code units. There is no version; the last write wins. This route cannot change Access, bindings, feature switches, secrets, or Cloudflare resources.</p>
-<h3 id="en-api-325-get-systemhealth">3.25 GET /system/health<a class="heading-link" href="#en-api-325-get-systemhealth" aria-label="Link to section">#</a></h3>
+<h3 id="en-api-326-get-systemhealth">3.26 GET /system/health<a class="heading-link" href="#en-api-326-get-systemhealth" aria-label="Link to section">#</a></h3>
 <p>Requires <code>settings:write</code>, effectively Owner. It runs D1 <code>SELECT 1</code>, then returns:</p>
 <pre><code class="language-json">{&quot;worker&quot;:&quot;ok&quot;,&quot;database&quot;:&quot;ok&quot;,&quot;analytics&quot;:&quot;configured_not_probed&quot;,&quot;version&quot;:&quot;1.0.2&quot;}
 </code></pre>
@@ -4605,7 +4838,7 @@ npm run verify:deployment -- --url https://go.example.com/health --family 4
 <h3 id="en-api-44-browser-post-and-latency-probe">4.4 Browser POST and latency probe<a class="heading-link" href="#en-api-44-browser-post-and-latency-probe" aria-label="Link to section">#</a></h3>
 <p>A GET may show the browser page when effective global collection is active or the link has <code>block_vpn</code>. Effective global collection needs both switches and the Redirect Analytics writer. A valid root secret is needed to issue/verify challenges.</p>
 <p>The same-origin form sends <code>challenge</code> and <code>timezone</code> once each to <code>/__Linro_browser/{slug}</code>. With <code>block_vpn</code> the <code>latency</code> field contains only the opaque Worker-issued receipt (up to 128 characters). The form is limited to 4096 bytes, the challenge to 2200 characters, and the timezone to 64 characters.</p>
-<p>The browser upgrades a same-origin GET at <code>/__Linro_rtt</code> with the original query and offers <code>linro-rtt-v3</code> followed by the signed page challenge as WebSocket subprotocols. The Worker validates the origin and challenge and selects the first protocol. A plain GET returns 426 and the old POST returns 405. Timing begins after the browser sends <code>ready</code>, excluding the upgrade. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be strictly below 55 ms. Exactly 55 ms does not qualify. The session expires after 30 seconds or when the page challenge expires, whichever comes first. The last frame is <code>receipt.&lt;receipt&gt;</code> and authenticates the outcome for this challenge. Wrong echoes, timeouts and interrupted sessions cannot authorize a link. Measurement itself consumes no quota.</p>
+<p>The browser upgrades a same-origin GET at <code>/__Linro_rtt</code> with the original query and offers <code>linro-rtt-v3</code> followed by the signed page challenge as WebSocket subprotocols. The Worker validates the origin and challenge and selects the first protocol. A plain GET returns 426 and the old POST returns 405. Timing begins after the browser sends <code>ready</code>, excluding the upgrade. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be at most 55 ms. The session expires after 30 seconds or when the page challenge expires, whichever comes first. The last frame is <code>receipt.&lt;receipt&gt;</code> and authenticates the outcome for this challenge. Wrong echoes, timeouts and interrupted sessions cannot authorize a link. Measurement itself consumes no quota.</p>
 <p>Browser timezone comes from <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>; IP timezone comes from platform metadata. It is an untrusted client signal, not VPN or identity attestation. With VPN blocking, only ASNs classified as <code>ACCESS_ISP</code> or <code>ORGANIZATION</code> by Radar proceed; a failed RTT check, an unknown timezone or unverifiable data denies access. A pre-challenge denial opens no WebSocket.</p>
 <p>The <code>Accept</code> header changes only the <strong>success representation</strong>, not the form body or authorization:</p>
 <div class="table-scroll" tabindex="0"><table>
@@ -5012,6 +5245,11 @@ main().catch(error =&gt; { console.error(error.message); process.exitCode = 1; }
 <td>Respect Retry-After and distinguish confirmed pre-write rejection from uncertain writes</td>
 </tr>
 <tr>
+<td>429</td>
+<td><code>analytics_rate_limited</code></td>
+<td>Wait for the Analytics Engine Retry-After interval</td>
+</tr>
+<tr>
 <td>500</td>
 <td><code>internal_error</code></td>
 <td>Preserve a redacted request ID; investigate server-side failure</td>
@@ -5065,7 +5303,7 @@ main().catch(error =&gt; { console.error(error.message); process.exitCode = 1; }
 </article>
 <article id="en-security" data-page="security" data-language="en" lang="en" aria-label="Security and privacy">
 <p class="source-link"><a href="SECURITY.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-security-the-dashboard-door">The dashboard door</a></li><li class="depth-2"><a href="#en-security-what-team-members-can-see">What team members can see</a></li><li class="depth-2"><a href="#en-security-passwords-and-browser-checks">Passwords and browser checks</a></li><li class="depth-2"><a href="#en-security-database-cache-and-counters">Database, cache, and counters</a></li><li class="depth-2"><a href="#en-security-destination-rules">Destination rules</a></li><li class="depth-2"><a href="#en-security-keep-private-material-out-of-a-public-repository">Keep private material out of a public repository</a></li><li class="depth-2"><a href="#en-security-report-a-security-problem-privately">Report a security problem privately</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-security-the-dashboard-door">The dashboard door</a></li><li class="depth-2"><a href="#en-security-what-team-members-can-see">What team members can see</a></li><li class="depth-2"><a href="#en-security-passwords-and-browser-checks">Passwords and browser checks</a></li><li class="depth-2"><a href="#en-security-analytics-data-and-privacy">Analytics data and privacy</a></li><li class="depth-2"><a href="#en-security-database-cache-and-counters">Database, cache, and counters</a></li><li class="depth-2"><a href="#en-security-destination-rules">Destination rules</a></li><li class="depth-2"><a href="#en-security-keep-private-material-out-of-a-public-repository">Keep private material out of a public repository</a></li><li class="depth-2"><a href="#en-security-report-a-security-problem-privately">Report a security problem privately</a></li></ol></details>
 <h1 id="en-security-linro-security-what-each-lock-protects">Linro security: what each lock protects<a class="heading-link" href="#en-security-linro-security-what-each-lock-protects" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-security">简体中文</a> · <a href="#en-readme">README</a> · <a href="#en-guide">Guide</a></p>
 <p>This page describes <strong>v1.0.2</strong>. Think of security as several locks with different jobs: a dashboard login lock, permissions inside the dashboard, and optional locks on individual public links.</p>
@@ -5080,6 +5318,12 @@ main().catch(error =&gt; { console.error(error.message); process.exitCode = 1; }
 <p>A link password is stored as a salted PBKDF2-SHA256 verifier with an HMAC pepper. The separate root secret, <code>LINK_PASSWORD_SECRET</code>, must match on both Workers. Preserve it during upgrades: replacing it affects verification of existing passwords. A successful unlock submits only to the short-link site and returns to the same-origin short code; it does not forward the password body to the destination.</p>
 <p>Browser timezone is self-reported and can be changed by the visitor. IP timezone, ASN, and the Tor marker come from Cloudflare metadata. Per-link <code>block_vpn</code> requires Radar to classify the ASN as <code>ACCESS_ISP</code> or <code>ORGANIZATION</code> and requires an authenticated receipt for five server-timed WebSocket rounds. The client echoes random challenges and cannot supply its own duration. Unknown or unverifiable information is denied under that policy. Travel, system settings, corporate networks, campus networks, geolocation mistakes, and network delays can all cause legitimate visitors to be rejected. This is a heuristic access policy, not proof of a person&#39;s identity or reliable proof of VPN use.</p>
 <p>Challenges and proofs last at most 120 seconds and are bound to the link rules, host, query, and network context. The final response clears the proof cookie. There is no server-side single-consumption table, so the valid context must not be described as absolutely replay-proof. Turning off global timezone collection does not turn off <code>block_vpn</code> on an individual link.</p>
+<p><span id="en-security-analytics-data"></span>
+</p>
+<h2 id="en-security-analytics-data-and-privacy">Analytics data and privacy<a class="heading-link" href="#en-security-analytics-data-and-privacy" aria-label="Link to section">#</a></h2>
+<p>Optional Analytics Engine events can include the link ID, hostname, slug, country, city, coordinates and validity marker, edge code, referring host, browser family, device class, timezones, response mode, outcome, status code and a random event ID. These events omit raw visitor IPs, full User-Agent strings, cookies, credentials, destination URLs and text bodies.</p>
+<p>Treat approximate location together with the time, hostname and slug as potentially identifying. Limit <code>analytics:read</code> to people and applications that need it. <code>viewer_edge</code> describes the current viewer’s request separately from visit samples. Event IDs distinguish records, not people.</p>
+<p>The built-in feed omits raw visitor IPs. A custom same-origin feed can supply other fields. Masking an IP for display does not remove it from the payload. The <a href="#en-retention">D1 retention tool</a> cannot clear Analytics Engine data or platform logs.</p>
 <h2 id="en-security-database-cache-and-counters">Database, cache, and counters<a class="heading-link" href="#en-security-database-cache-and-counters" aria-label="Link to section">#</a></h2>
 <p>D1 decides whether a request is authorized now. KV stores an allowlist of ordinary routing fields; it does not store password verifiers, text bodies, counters, or root secrets. Every cache hit still needs a D1 guard. If D1 fails, an old cache entry cannot grant access.</p>
 <p>A finite link limit counts server-authorized GET and HEAD requests, not people. A database update followed by a lost response can consume a slot without an automatic refund. Browser-cached redirects that were already issued cannot be recalled by changing a link later.</p>
@@ -5102,7 +5346,8 @@ main().catch(error =&gt; { console.error(error.message); process.exitCode = 1; }
 <details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-retention-1-make-a-private-consistent-snapshot">1. Make a private, consistent snapshot</a></li><li class="depth-2"><a href="#en-retention-2-read-the-report">2. Read the report</a></li><li class="depth-2"><a href="#en-retention-3-generate-one-small-cleanup-statement">3. Generate one small cleanup statement</a></li></ol></details>
 <h1 id="en-retention-keep-database-growth-under-control">Keep database growth under control<a class="heading-link" href="#en-retention-keep-database-growth-under-control" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-retention">简体中文</a> · <a href="#en-guide-backup-and-upgrade">Backup and upgrade</a></p>
-<p>Imagine keeping every receipt forever: the drawer gradually fills up. Linro similarly keeps audit logs, daily statistics, and revoked-token records indefinitely by default. The retention script helps you measure that drawer and prepare a small cleanup step. It does not connect to Cloudflare or delete data automatically.</p>
+<p>Linro retains audit records, daily statistics and revoked tokens by default. The retention script estimates storage use and prepares SQL for one bounded batch. It does not connect to Cloudflare or delete rows automatically.</p>
+<p>This tool operates on a private SQLite snapshot. It does not manage the Analytics Engine dataset, live monitor samples or Cloudflare logs. A missing analytics table can delay daily archive updates. See <a href="#en-security-analytics-data">analytics data and privacy</a>.</p>
 <h2 id="en-retention-1-make-a-private-consistent-snapshot">1. Make a private, consistent snapshot<a class="heading-link" href="#en-retention-1-make-a-private-consistent-snapshot" aria-label="Link to section">#</a></h2>
 <p>Use a full D1 SQL export from the <a href="#en-guide-backup-and-upgrade">backup instructions</a>. Restore that trusted export into a <strong>new local SQLite file</strong>, separate from any live database. For example, in a private backup directory with an unused filename:</p>
 <pre><code class="language-bash">sqlite3 review.sqlite
@@ -5155,7 +5400,7 @@ PRAGMA quick_check;
 </article>
 <article id="en-demo" data-page="demo" data-language="en" lang="en" aria-label="Static demo">
 <p class="source-link"><a href="DEMO.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-demo-open-it-locally">Open it locally</a></li><li class="depth-2"><a href="#en-demo-things-to-try">Things to try</a></li><li class="depth-2"><a href="#en-demo-rebuild-the-demo-after-changing-the-interface">Rebuild the demo after changing the interface</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-demo-open-it-locally">Open it locally</a></li><li class="depth-2"><a href="#en-demo-things-to-try">Things to try</a></li><li class="depth-3"><a href="#en-demo-explore-live-monitor">Explore Live Monitor</a></li><li class="depth-2"><a href="#en-demo-rebuild-the-demo-after-changing-the-interface">Rebuild the demo after changing the interface</a></li></ol></details>
 <h1 id="en-demo-try-the-linro-demo">Try the Linro demo<a class="heading-link" href="#en-demo-try-the-linro-demo" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-demo">简体中文</a> · <a href="#en-readme">README</a> · <a href="#en-guide">Full setup guide</a></p>
 <p>The demo is a practice room. You can click the real dashboard controls without creating a Cloudflare account or changing a live service.</p>
@@ -5176,6 +5421,9 @@ PRAGMA quick_check;
 </ol>
 <p>Everything is kept in the current page&#39;s memory. It does not contact Workers, D1, KV, Access, or a live admin API. Clicking a sample short link shows a preview instead of visiting its target. Exports begin with <code>DEMO-</code> so they are easy to recognize.</p>
 <p>Use fictional information only. New hosts, targets, and email addresses must use reserved <code>.example</code>, <code>example.com</code>, <code>example.net</code>, or <code>example.org</code> names. Password, geographic-routing, and request-limit controls demonstrate editing; they do not provide real visitor authentication or real redirects in this simulator.</p>
+<h3 id="en-demo-explore-live-monitor">Explore Live Monitor<a class="heading-link" href="#en-demo-explore-live-monitor" aria-label="Link to section">#</a></h3>
+<p>Open Live Monitor for a simulated request pulse, regions and visits. Select a mapped record to focus the globe. The list remains available without WebGL 2. Pausing updates temporarily disables auto-scroll and preserves its previous setting. The demo does not connect to a production dataset.</p>
+<p>Try typing an expiry date and reordering geographic rules with the keyboard or a drag handle. See <a href="#en-design">interface design</a> and <a href="./licenses/UI-Notices.txt">third-party notices</a>.</p>
 <h2 id="en-demo-rebuild-the-demo-after-changing-the-interface">Rebuild the demo after changing the interface<a class="heading-link" href="#en-demo-rebuild-the-demo-after-changing-the-interface" aria-label="Link to section">#</a></h2>
 <p>From the complete source folder:</p>
 <pre><code class="language-bash">npm ci
@@ -5183,6 +5431,53 @@ npm run build:demo
 </code></pre>
 <p>The source is in <code>apps/demo/</code>. The generated website is in <code>docs/demo/</code>. The demo build substitutes an in-memory client for the production API client; production builds keep their normal authentication and API behavior.</p>
 <p>GitHub Pages publishes the <code>/docs</code> directory from the <code>main</code> branch. Commit the refreshed demo files when publishing the repository. CI rebuilds them and checks for differences. The demo&#39;s Content Security Policy blocks network connections and form navigation; its own assets load from the same site. Keep private configuration, backups, and logs outside <code>docs/</code>.</p>
+</article>
+<article id="en-design" data-page="design" data-language="en" lang="en" aria-label="Interface design">
+<p class="source-link"><a href="DESIGN.md">Read the Markdown source</a></p>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-design-交互--interaction">交互 · Interaction</a></li><li class="depth-2"><a href="#en-design-窄屏与实时反馈--responsive-behavior">窄屏与实时反馈 · Responsive behavior</a></li><li class="depth-2"><a href="#en-design-来源--sources">来源 · Sources</a></li></ol></details>
+<h1 id="en-design-linro-管理界面--admin-design">Linro 管理界面 · Admin design<a class="heading-link" href="#en-design-linro-管理界面--admin-design" aria-label="Link to section">#</a></h1>
+<p>管理后台和静态演示共用样式。以现有天空蓝、白色和深色文字为基准，沿用系统字体回退、侧栏宽度、网格和移动端断点。表格、输入框和主内容保持实色，玻璃层限于固定顶栏和弹窗。高对比度或减少透明度时使用实色。</p>
+<p>Admin and the static demo share the sky-blue palette, white surfaces, ink text, local font stack and responsive grid. Reserve frosted layers for the sticky header and dialogs. Keep tables and fields opaque. Provide solid surfaces for increased contrast and reduced transparency.</p>
+<h2 id="en-design-交互--interaction">交互 · Interaction<a class="heading-link" href="#en-design-交互--interaction" aria-label="Link to section">#</a></h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>控件 · Control</th>
+<th>规则 · Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分流规则 · Routing</td>
+<td>拖动手柄或用空格键、回车键选取，方向键移动，Esc 取消。仅调整本地列表顺序，保存后生效。Drag the handle or use Space or Enter, then the arrow keys. Escape cancels. Country rules still take priority over continents.</td>
+</tr>
+<tr>
+<td>到期时间 · Expiration</td>
+<td>可直接输入或打开日历。空值首次选日默认本地 23:59:59，点击“应用”才写回，取消保留原值。A blank field suggests 23:59:59 local time on the selected date. Apply preserves seconds. Escape returns to the form without saving.</td>
+</tr>
+<tr>
+<td>指标 · Metrics</td>
+<td>逐位过渡时始终保留可复制、可朗读的最终值。Preserve locale formatting, placeholders and the actual value for assistive technology.</td>
+</tr>
+<tr>
+<td>操作反馈 · Feedback</td>
+<td>图标微动、弹窗淡入和一次性边缘高光均不改变排版。Use brief icon and dialog transitions and one border sweep per interaction. Keep keyboard focus visible.</td>
+</tr>
+</tbody></table>
+</div>
+<p>跟随系统减少动效偏好。动画结束与否不影响表单提交、数值更新和键盘导航。所有脚本、样式和字体均沿用本地资源策略。</p>
+<p>Honor reduced motion. Form submission, numeric updates and keyboard navigation work independently of animation completion. Serve all code and styles locally under the existing CSP.</p>
+<h2 id="en-design-窄屏与实时反馈--responsive-behavior">窄屏与实时反馈 · Responsive behavior<a class="heading-link" href="#en-design-窄屏与实时反馈--responsive-behavior" aria-label="Link to section">#</a></h2>
+<ul>
+<li>页头优先为语言控件和退出操作留出空间。窄屏可简化面包屑，文字放大时操作可以换行。
+The header keeps language and sign-out controls reachable. Breadcrumbs may shorten, and actions can wrap on small screens.</li>
+<li>统计配置提示使用独立位置。等待首次实时查询时，预览按钮不能提前启用。提示出现或状态文字改变时，地球工具栏的位置应保持稳定。
+Reserve space for the analytics notice and keep the globe controls stable. Wait for the live response before enabling preview.</li>
+<li>时间文字在普通、悬停与选中状态都要可读。暂停列表更新时保留自动滚动偏好。地球临时停转不改变自转开关。
+Keep timestamps legible at rest, on hover and when selected. Preserve auto-scroll on pause and the auto-orbit preference during camera holds.</li>
+</ul>
+<h2 id="en-design-来源--sources">来源 · Sources<a class="heading-link" href="#en-design-来源--sources" aria-label="Link to section">#</a></h2>
+<p>The editor uses <a href="https://github.com/clauderic/dnd-kit">dnd kit</a> and <a href="https://github.com/gpbl/react-day-picker">React DayPicker</a>. See the <a href="./licenses/UI-Notices.txt">bundled notices</a>.</p>
+<p>数字滚动、边框光效和玻璃层由 Linro 独立实现。The design references are <a href="https://github.com/barvian/number-flow">NumberFlow</a>, the <a href="https://github.com/Jakubantalik/Libraries.dev/tree/main/packages/border-beam">MIT Border Beam library</a> and <a href="https://github.com/google-labs-code/design.md/blob/main/examples/atmospheric-glass/DESIGN.md">Atmospheric Glass</a>. Linro implements the dialog and control transitions in CSS. <a href="https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md">Animate UI components</a> and <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">Libraries.dev models</a> have separate restrictions and are excluded.</p>
 </article>
 <article id="en-protocol" data-page="protocol" data-language="en" lang="en" aria-label="Version and protocol">
 <p class="source-link"><a href="PROTOCOL-v1.0.2.en-US.md">Read the Markdown source</a></p>
@@ -5250,37 +5545,43 @@ npm run build:demo
 <p>The public pages use fingerprinted <code>password.css</code>, <code>password.js</code>, and <code>browser.js</code> asset URLs. A matching fingerprint can be cached for a year. Unversioned forms of those paths return the current content with <code>Cache-Control: no-store</code>.</p>
 <h2 id="en-protocol-follow-the-visitor-flow">Follow the visitor flow<a class="heading-link" href="#en-protocol-follow-the-visitor-flow" aria-label="Link to section">#</a></h2>
 <p>Password unlock and browser verification return 200 JSON to the built-in same-origin page script, or 303 to a regular form. Both return to the same short-link site. The resumed GET performs current checks before returning a destination or text. Their successful intermediate responses are not successful-click events and do not consume the link&#39;s finite request quota.</p>
-<p>For a VPN-protected link, Tor and Radar ASN checks run before the password page. Only ASNs classified as <code>ACCESS_ISP</code> or <code>ORGANIZATION</code> proceed. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be strictly below 55 ms. Exactly 55 ms does not qualify. A network denial before the challenge produces a 403 result page without a probe. Both protection pages support Chinese and English.</p>
+<p>For a VPN-protected link, Tor and Radar ASN checks run before the password page. Only ASNs classified as <code>ACCESS_ISP</code> or <code>ORGANIZATION</code> proceed. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be at most 55 ms. A network denial before the challenge produces a 403 result page without a probe. Both protection pages support Chinese and English.</p>
 <h2 id="en-protocol-upgrade-without-renaming-working-resources">Upgrade without renaming working resources<a class="heading-link" href="#en-protocol-upgrade-without-renaming-working-resources" aria-label="Link to section">#</a></h2>
-<p>v1.0.2 preserves v1.0.1 API paths, token hashes, visitor-cookie names, KV keys, CSV markers, and database structure. Existing passwords and application tokens remain subject to normal expiry and revocation. Old client-timed receipts and VPN proof cookies are invalid; reopen the short link to start a new challenge. Keep Worker names, bindings, and root-secret values unchanged unless you are deliberately migrating them.</p>
-<p>All six database migrations, <code>0001</code> through <code>0006</code>, are included. Check the target database and apply only its pending migrations. A database already containing all six needs no extra migration solely for this patch release.</p>
+<p>v1.0.2 retains v1.0.1 API paths, token hashes, visitor-cookie names, KV keys and CSV markers. Check the D1 migration ledger before deploying, including on installations that already report v1.0.2. Existing passwords and application tokens remain subject to normal expiry and revocation. Old client-timed receipts and VPN proof cookies are invalid; reopen the short link to start a new challenge. Keep Worker names, bindings, and root-secret values unchanged unless you are deliberately migrating them.</p>
+<p>All seven database migrations, <code>0001</code> through <code>0007</code>, are included. Check the target database and apply only its pending migrations. Migration 0007 advances the edit version on direct rule changes. Quota consumption alone leaves it intact.</p>
 <p>Older internal compatibility labels such as <code>cf-links</code> can remain in stored identity, cryptographic-purpose, or export-format handling. They are not instructions to rename your database or rotate secrets. The user-facing product and active API are Linro.</p>
 <p>On public short-link hosts, only <code>health</code>, <code>cdn-cgi</code>, and the <code>__Linro_</code> prefix are reserved, ignoring case. The business slug <code>Linro</code> is allowed. Normal business slugs are case-sensitive and contain 1–64 ASCII letters, digits, underscores, or hyphens.</p>
 </article>
 <article id="en-release" data-page="release" data-language="en" lang="en" aria-label="Maintain and release">
 <p class="source-link"><a href="RELEASE.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-release-1-start-with-public-templates">1. Start with public templates</a></li><li class="depth-2"><a href="#en-release-2-rebuild-and-check">2. Rebuild and check</a></li><li class="depth-2"><a href="#en-release-3-stage-the-files-to-publish">3. Stage the files to publish</a></li><li class="depth-2"><a href="#en-release-4-verify-and-archive-the-staged-output">4. Verify and archive the staged output</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-release-1-check-the-public-files">1. Check the public files</a></li><li class="depth-2"><a href="#en-release-2-rebuild-and-check">2. Rebuild and check</a></li><li class="depth-2"><a href="#en-release-3-stage-the-files-to-publish">3. Stage the files to publish</a></li><li class="depth-2"><a href="#en-release-4-verify-and-archive-the-staged-output">4. Verify and archive the staged output</a></li></ol></details>
 <h1 id="en-release-prepare-a-public-linro-release">Prepare a public Linro release<a class="heading-link" href="#en-release-prepare-a-public-linro-release" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-release">简体中文</a> · <a href="#en-security">Security</a> · <a href="#en-licensing">Licensing</a></p>
-<p>A release is a clean copy for other people to download. Keep it separate from the folder that contains your real account settings and local development data. This guide describes <strong>v1.0.2</strong>.</p>
-<h2 id="en-release-1-start-with-public-templates">1. Start with public templates<a class="heading-link" href="#en-release-1-start-with-public-templates" aria-label="Link to section">#</a></h2>
-<p>Use the source folder with its unchanged placeholder <code>deployment.example.json</code> and both placeholder Wrangler configurations. A configured operator checkout contains real account identifiers and is not a suitable public source package.</p>
-<p>Review all intended release files, including examples, tests, comments, Markdown, generated HTML, and demo JavaScript. Do not include real credentials, business domains, user data, private instructions, logs, backups, or historical working archives. Required public upstream links and copyright notices stay with the code.</p>
+<p>The current release is <strong>v1.0.2</strong>. See the <a href="#en-changelog">public highlights</a>. Work in an isolated copy with public configuration templates and the committed lockfile. Preserve the settings, secrets and data of operational installations.</p>
+<h2 id="en-release-1-check-the-public-files">1. Check the public files<a class="heading-link" href="#en-release-1-check-the-public-files" aria-label="Link to section">#</a></h2>
+<ul>
+<li>Keep the <a href="#en-changelog">English highlights</a> and <a href="#zh-changelog">Chinese summary</a> focused on user-visible changes and upgrade steps. Store maintenance records, logs and backups outside the published directory.</li>
+<li>Examples use reserved names such as <code>example.org</code> and documentation IP ranges. Local services bind to loopback. Offline tests also use private or special address ranges and mock Cloudflare Access issuer names to exercise validation. Those values do not describe an operator installation.</li>
+<li>Retain official provider URLs, public project links, the dependency registry and third-party credits. Review the generated demo, image metadata and outgoing Git history. Ignore rules do not remove tracked files.</li>
+</ul>
 <h2 id="en-release-2-rebuild-and-check">2. Rebuild and check<a class="heading-link" href="#en-release-2-rebuild-and-check" aria-label="Link to section">#</a></h2>
-<p>From the folder containing <code>package.json</code>:</p>
+<p>Run <code>npm run build:demo</code> after changing the shared UI, demo data or map assets. Run <code>node scripts/build-ui-notices.mjs</code> when dependencies or bundling change. This command builds both browser applications in memory and writes the notice inventory.</p>
+<p>Run <code>npm run build:docs</code> after editing README files, the handbook or license sources. It rebuilds <code>docs/index.html</code> and synchronizes the project license, NOTICE, three standalone MIT notices and the combined browser notices to <code>docs/licenses/</code>. Keep the full distribution together so offline links to examples and original Markdown files also work.</p>
+<p>Verify the following from the complete source folder with public Wrangler templates.</p>
 <pre><code class="language-bash">npm ci
+npm run toolchain:versions
 npm run check
+npm run format:check
 npm test
 npm run test:runtime
 npm run build
-npm run test:browser
 npm run build:demo
-npm run build:docs
+node scripts/build-ui-notices.mjs --check
+npm run build:docs -- --check
+npm run test:browser
 npm run deploy:dry-run
 </code></pre>
-<p><code>build:docs</code> regenerates <code>docs/index.html</code> from Markdown and copies <code>LICENSE</code>, <code>NOTICE</code> and both MIT notices byte for byte into <code>docs/licenses/</code>. Distribute the <code>licenses/</code> directory alongside <code>index.html</code> for offline reading. <code>build:demo</code> regenerates <code>docs/demo/</code> from the shared interface and the demo simulator. Include these refreshed files when committing the release. CI checks generated documentation/demo synchronization; do not edit generated HTML as a separate version of the manual.</p>
-<p>Browser tests need a working Chrome/Chromium environment; set <code>CFL_CHROMIUM_PATH</code> to the installed executable if needed. Keep its sandbox enabled. An unavailable browser is an uncompleted check, not a pass. On Linux/WSL, <code>npm run test:disconnect</code> additionally checks real loopback disconnect behavior for Admin statistics.</p>
-<p>The runtime suite uses the toolchain pinned in the project&#39;s dependency tree. <code>npm run toolchain:versions</code> displays it. A dry run packages Workers without switching production traffic; it does not prove real DNS, Access, secrets, or database behavior.</p>
+<p>Run <code>npm run test:disconnect</code> on Linux to check connection cancellation. Browser tests require Chrome or Chromium. Use <code>CFL_CHROMIUM_PATH</code> for a custom executable location. The deployment dry run builds both Workers without switching traffic.</p>
 <h2 id="en-release-3-stage-the-files-to-publish">3. Stage the files to publish<a class="heading-link" href="#en-release-3-stage-the-files-to-publish" aria-label="Link to section">#</a></h2>
 <pre><code class="language-bash">npm run package:source
 </code></pre>
@@ -5299,7 +5600,7 @@ npm run deploy:dry-run
 </article>
 <article id="en-sources" data-page="sources" data-language="en" lang="en" aria-label="Source map">
 <p class="source-link"><a href="SOURCES.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-sources-find-the-right-implementation">Find the right implementation</a></li><li class="depth-2"><a href="#en-sources-cloudflares-own-references">Cloudflare&#39;s own references</a></li><li class="depth-2"><a href="#en-sources-license-sources">License sources</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-sources-find-the-right-implementation">Find the right implementation</a></li><li class="depth-2"><a href="#en-sources-cloudflares-own-references">Cloudflare&#39;s own references</a></li><li class="depth-2"><a href="#en-sources-interface-and-packaging">Interface and packaging</a></li><li class="depth-2"><a href="#en-sources-live-monitor-map-data">Live monitor map data</a></li><li class="depth-2"><a href="#en-sources-license-sources">License sources</a></li></ol></details>
 <h1 id="en-sources-where-the-documentation-comes-from">Where the documentation comes from<a class="heading-link" href="#en-sources-where-the-documentation-comes-from" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-sources">简体中文</a> · <a href="#en-guide">Guide</a> · <a href="#en-api">API</a></p>
 <p>This documentation describes the packaged <strong>Linro v1.0.2</strong> source. A website&#39;s current default branch or a running deployment can differ. When checking a statement, start with the matching file below.</p>
@@ -5357,7 +5658,7 @@ npm run deploy:dry-run
 </tr>
 <tr>
 <td>Database schema and upgrades</td>
-<td>All six files in <code>migrations/</code>, from <code>0001_initial.sql</code> through <code>0006_destination_hosts_and_archive.sql</code></td>
+<td>All seven files in <code>migrations/</code>, from <code>0001_initial.sql</code> through <code>0007_link_edit_version.sql</code></td>
 </tr>
 <tr>
 <td>Offline documentation and source packaging</td>
@@ -5389,46 +5690,63 @@ npm run deploy:dry-run
 <li><a href="https://developers.cloudflare.com/workers/wrangler/commands/workers/">Wrangler Worker commands</a></li>
 </ul>
 <p>These references do not certify that a particular account, DNS record, secret, or deployment works. Use the <a href="#en-guide">guide&#39;s verification steps</a> for the instance you operate.</p>
+<h2 id="en-sources-interface-and-packaging">Interface and packaging<a class="heading-link" href="#en-sources-interface-and-packaging" aria-label="Link to section">#</a></h2>
+<p>See <a href="#en-changelog">release highlights</a> and <a href="#en-design">interface design</a>. Live Monitor uses <code>apps/admin/src/web/pages/MonitorPage.tsx</code> and <code>apps/admin/src/web/monitor/</code>. The demo simulator is in <code>apps/demo/src/store.mjs</code>. <code>scripts/build-ui-notices.mjs</code> reads the locked packages and Vite output to prepare <a href="./licenses/UI-Notices.txt">browser dependency notices</a>.</p>
+<h2 id="en-sources-live-monitor-map-data">Live monitor map data<a class="heading-link" href="#en-sources-live-monitor-map-data" aria-label="Link to section">#</a></h2>
+<p><code>packages/shared/data/cloudflare-colos.json</code> records edge codes and city labels checked on 2026-12-10 against Cloudflare Status&#39;s geographic components. A code gets a map position when it matches a single IATA airport in the same country or territory and the airport is listed as open. The airport coordinates serve as approximate map reference points. <a href="https://www.cloudflarestatus.com/api/v2/components.json">Cloudflare Status Components API</a> · <a href="https://github.com/davidmegginson/ourairports-data/blob/c1720553ddbf2cb743b1ddc01b5092f9a0e59a79/airports.csv">OurAirports coordinates snapshot</a> · <a href="https://ourairports.com/data/">OurAirports public domain terms</a></p>
+<p>Cloudflare provides mainland China service through its separately subscribed China Network. The bundled map omits mainland China and codes without a verified airport match. Preview and the static demo share the bundled map. Actual visits still retain their colo in statistics and in the feed. <a href="https://developers.cloudflare.com/china-network/">Cloudflare China Network</a></p>
+<p>The day and night images come from <code>example/img/earth-day.jpg</code> and <code>example/img/earth-night.jpg</code> in the locked <code>three-globe@2.45.7</code> package. The build serves fingerprinted local copies. Compare the <a href="https://github.com/vasturiano/three-globe/blob/master/example/day-night-cycle/index.html">upstream day/night example</a>. Package provenance alone does not establish original imagery authorship or separate public-domain status. <code>monitor-preview-origins.json</code> supplies fictional visits, not actual visitor locations or routing decisions.</p>
 <h2 id="en-sources-license-sources">License sources<a class="heading-link" href="#en-sources-license-sources" aria-label="Link to section">#</a></h2>
-<p>The authoritative project license is <a href="./licenses/LICENSE.txt">LICENSE</a>. Attribution and fixed upstream references are in <a href="./licenses/NOTICE.txt">NOTICE</a>. See the MIT notices for <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a> and <a href="./licenses/Recharts-MIT.txt">Recharts</a>. The beginner explanation in <a href="#en-licensing">Licensing</a> does not replace those texts.</p>
+<p>The authoritative project license is <a href="./licenses/LICENSE.txt">LICENSE</a>. Attribution and fixed upstream references are in <a href="./licenses/NOTICE.txt">NOTICE</a>. See the MIT notices for <a href="./licenses/TailAdmin-MIT.txt">TailAdmin</a>, <a href="./licenses/Recharts-MIT.txt">Recharts</a>, and <a href="./licenses/GlobeGL-MIT.txt">Globe.gl</a>. The beginner explanation in <a href="#en-licensing">Licensing</a> does not replace those texts.</p>
 </article>
 <article id="en-licensing" data-page="licensing" data-language="en" lang="en" aria-label="License guide">
 <p class="source-link"><a href="LICENSING.en-US.md">Read the Markdown source</a></p>
-<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-licensing-which-license-applies">Which license applies?</a></li><li class="depth-2"><a href="#en-licensing-what-is-corresponding-source">What is “Corresponding Source”?</a></li><li class="depth-2"><a href="#en-licensing-tell-linro-where-that-source-lives">Tell Linro where that source lives</a></li></ol></details>
+<details class="page-toc"><summary>On this page</summary><ol><li class="depth-2"><a href="#en-licensing-which-notices-accompany-a-release">Which notices accompany a release?</a></li><li class="depth-2"><a href="#en-licensing-verify-dependency-notices">Verify dependency notices</a></li><li class="depth-2"><a href="#en-licensing-what-is-corresponding-source">What is “Corresponding Source”?</a></li><li class="depth-2"><a href="#en-licensing-tell-linro-where-that-source-lives">Tell Linro where that source lives</a></li></ol></details>
 <h1 id="en-licensing-licensing-and-sharing-the-source">Licensing and sharing the source<a class="heading-link" href="#en-licensing-licensing-and-sharing-the-source" aria-label="Link to section">#</a></h1>
 <p><a href="#zh-licensing">简体中文</a> · <a href="#en-readme">README</a> · <a href="#en-release">Release guide</a></p>
-<p>Think of source code as the recipe for the running application. Linro&#39;s license explains when recipients and network users must be able to obtain that recipe, along with the material needed to build it.</p>
-<h2 id="en-licensing-which-license-applies">Which license applies?<a class="heading-link" href="#en-licensing-which-license-applies" aria-label="Link to section">#</a></h2>
-<p>Linro uses <strong>AGPL-3.0-only</strong>: GNU Affero General Public License version 3, without the “or any later version” option. The full <a href="./licenses/LICENSE.txt">LICENSE</a> is authoritative. This page is a practical explanation, not a replacement for its terms.</p>
+<p>Linro as a whole uses <strong>AGPL-3.0-only</strong>, GNU Affero General Public License version 3, without the “or any later version” option. Read the <a href="./licenses/LICENSE.txt">full license</a> and <a href="./licenses/NOTICE.txt">NOTICE</a>. Third-party code retains its own terms.</p>
+<h2 id="en-licensing-which-notices-accompany-a-release">Which notices accompany a release?<a class="heading-link" href="#en-licensing-which-notices-accompany-a-release" aria-label="Link to section">#</a></h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
 <th>Material</th>
-<th>Notice to retain</th>
+<th>Version and notice</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Linro as a whole</td>
-<td><a href="./licenses/LICENSE.txt">AGPL-3.0-only</a> and existing file notices</td>
+<td>Linro</td>
+<td><a href="./licenses/LICENSE.txt">AGPL-3.0-only</a> and <a href="./licenses/NOTICE.txt">NOTICE</a></td>
 </tr>
 <tr>
-<td>Adapted TailAdmin React interface</td>
-<td><a href="./licenses/TailAdmin-MIT.txt">TailAdmin MIT notice</a>; upstream revision in <a href="./licenses/NOTICE.txt">NOTICE</a></td>
+<td>TailAdmin React adaptation</td>
+<td>v2.4.0, with the exact revision in NOTICE and the <a href="./licenses/TailAdmin-MIT.txt">MIT license</a></td>
 </tr>
 <tr>
-<td>Recharts</td>
-<td><a href="./licenses/Recharts-MIT.txt">Recharts MIT notice</a></td>
+<td>Recharts and Globe.gl</td>
+<td><a href="./licenses/Recharts-MIT.txt">Recharts 3.10.1</a> and <a href="./licenses/GlobeGL-MIT.txt">Globe.gl 2.46.2</a>, both MIT</td>
 </tr>
 <tr>
-<td>Other dependencies</td>
-<td>Their own licenses and applicable notices</td>
+<td>React and editor controls</td>
+<td>React, React DOM and React Is 19.3.0, dnd kit core 6.3.1, sortable 10.0.0, utilities 3.2.2 and React DayPicker 10.0.3, all MIT</td>
+</tr>
+<tr>
+<td>Globe and charts</td>
+<td>three-globe 2.45.7, Three.js 0.187.0, D3 modules and the other bundled packages in the <a href="./licenses/UI-Notices.txt">full inventory and texts</a></td>
+</tr>
+<tr>
+<td>Styles and browser helpers</td>
+<td>The same file includes Tailwind CSS 4.3.3, the Vite 7.3.8 core license and the previously supplied tslib 0BSD notice</td>
 </tr>
 </tbody></table>
 </div>
-<p>The third-party MIT notices do not make the entire Linro project MIT-licensed. Keep <code>LICENSE</code>, <code>NOTICE</code>, and <code>LICENSES/*.txt</code> intact when redistributing. The provided source and lockfile do not include ApexCharts or TailAdmin Pro; this statement is not a legal audit of every transitive dependency.</p>
+<p>The current Admin and demo JavaScript bundles each contain code from the same 67 npm packages. Their metadata lists 47 MIT, 17 ISC, one Apache-2.0, one Unlicense and one package offered under MPL-2.0 OR Apache-2.0. The inventory groups identical license texts. It includes both DOMPurify license texts and the additional es-toolkit and h3-js notices. See <code>package-lock.json</code> for the entire dependency graph.</p>
+<p><code>scripts/monitor-vite.mjs</code> removes runtime style injection from globe.gl, three-render-objects and float-tooltip during the build. See <a href="#en-sources">data and image provenance</a> and <a href="#en-design">design references</a>. When distributing the demo separately, include <code>docs/licenses/</code> and access to its corresponding source.</p>
+<h2 id="en-licensing-verify-dependency-notices">Verify dependency notices<a class="heading-link" href="#en-licensing-verify-dependency-notices" aria-label="Link to section">#</a></h2>
+<p>After installing the locked dependencies, run <code>node scripts/build-ui-notices.mjs --check</code> and <code>npm run build:docs -- --check</code>. These check the browser modules and additional credits, then the offline handbook and license copies. See the <a href="#en-release">release guide</a> for regeneration.</p>
+<p>The browser JavaScript does not distribute development tools such as Wrangler, TypeScript, Marked and Prettier. Review their terms separately if shipping a toolchain, platform binaries or a dependency directory. An automated inventory cannot establish license compatibility or separate rights to every asset.</p>
 <h2 id="en-licensing-what-is-corresponding-source">What is “Corresponding Source”?<a class="heading-link" href="#en-licensing-what-is-corresponding-source" aria-label="Link to section">#</a></h2>
 <p>For a modified version used over a network, AGPL section 13 addresses offering Corresponding Source to the people interacting with it. Review the full license for your use and distribution. In practical terms, publish the source matching the actual running version, together with required build and installation material. A moving default branch may no longer describe the deployed code.</p>
-<p>Private deployment credentials and user data are not the recipe. Publish clean templates and the lockfile, while keeping account settings, databases, passwords, and private keys out of the release. See <a href="#en-security">Security</a> and <a href="#en-release">Release</a>.</p>
+<p>Publish clean templates and the lockfile, while keeping account settings, databases, passwords, and private keys out of the release. See <a href="#en-security">Security</a> and <a href="#en-release">Release</a>.</p>
 <h2 id="en-licensing-tell-linro-where-that-source-lives">Tell Linro where that source lives<a class="heading-link" href="#en-licensing-tell-linro-where-that-source-lives" aria-label="Link to section">#</a></h2>
 <p>Set <code>source_url</code> in your private deployment configuration. It becomes <code>SOURCE_URL</code> on both Workers. When present, Linro can show a source link in the dashboard and public protection pages and add a <code>Link</code> response header with <code>rel=&quot;describedby&quot;</code>.</p>
 <p>Use a public HTTPS URL for the deployed revision or release. It must be at most 2,048 characters, have no credentials, query, fragment, whitespace, or backslashes, and use a host different from this deployment&#39;s admin and short-link hosts.</p>

@@ -5,6 +5,7 @@ export const MAX_RECEIPT_CHARS = 128;
 export const RTT_PROTOCOL = 'linro-rtt-v3';
 export const RTT_ROUNDS = 5;
 export const RTT_GAP_MS = 400;
+export const RTT_TOLERANCE_MS = 55;
 export const RTT_TIMEOUT_MS = 30_000;
 export type LatencyResult = 'match' | 'latency_mismatch' | 'latency_unavailable';
 

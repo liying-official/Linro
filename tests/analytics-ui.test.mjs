@@ -4,6 +4,20 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { webController, formEvent, deferred } from './web-controller.mjs';
+
+test('both analytics empty states localize missing configuration and keep other errors', () => {
+  for (const page of ['dashboard', 'analytics']) {
+    const { app } = webController({ state: {
+      page, locale:'zh-CN', session:{scopes:['analytics:read']},
+      analytics:{ available:false, reason:'Analytics Engine is disabled or the Analytics Read secret is not configured.' },
+    } });
+    const html = renderToStaticMarkup(app.renderPage());
+    assert.match(html, /请在部署配置启用 Analytics Engine/);
+    assert.doesNotMatch(html, /Analytics Engine is disabled/);
+    app.state.analytics.reason = '查询失败 [test-id]';
+    assert.match(renderToStaticMarkup(app.renderPage()), /查询失败 \[test-id\]/);
+  }
+});
 for (const mode of ['redirect', 'text']) {
   test(`real submitLink controller serializes ${mode} including password and quota without field loss`, async () => {
     const { app, calls } = webController({

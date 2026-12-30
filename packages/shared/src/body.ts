@@ -8,11 +8,12 @@ export interface BoundedBodyOptions {
 
 /** Read a request stream once while enforcing both declared and actual byte limits. */
 export async function readBoundedBody(
-  request: Request,
+  request: Request | Response,
   options: BoundedBodyOptions,
 ): Promise<Uint8Array> {
   const declaredLength = Number(request.headers.get('content-length') ?? 0);
   if (declaredLength > options.maxBytes) {
+    if (request instanceof Response) await request.body?.cancel();
     fail(413, 'body_too_large', 'Request body is too large.');
   }
   if (!request.body) fail(400, options.emptyCode, options.emptyMessage);

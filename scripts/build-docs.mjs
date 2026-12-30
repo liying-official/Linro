@@ -10,6 +10,8 @@ const licenseCopies = new Map([
   ['NOTICE', 'docs/licenses/NOTICE.txt'],
   ['LICENSES/TailAdmin-MIT.txt', 'docs/licenses/TailAdmin-MIT.txt'],
   ['LICENSES/Recharts-MIT.txt', 'docs/licenses/Recharts-MIT.txt'],
+  ['LICENSES/GlobeGL-MIT.txt', 'docs/licenses/GlobeGL-MIT.txt'],
+  ['apps/admin/public/UI-Notices.txt', 'docs/licenses/UI-Notices.txt'],
 ]);
 const htmlEscape = (value) =>
   String(value).replace(
@@ -32,11 +34,13 @@ export function headingSlug(text) {
 export function documentationFiles(version) {
   const topics = [
     ['readme', 'README', '先认识 Linro', 'Meet Linro', false],
+    ['changelog', 'CHANGELOG', '更新摘要', 'Release highlights', true],
     ['guide', 'GUIDE', '安装与使用', 'Install and use', true],
     ['api', 'API', 'API 参考', 'API reference', true],
     ['security', 'SECURITY', '安全与隐私', 'Security and privacy', true],
     ['retention', 'RETENTION', '数据保留与清理', 'Data retention', true],
     ['demo', 'DEMO', '静态演示', 'Static demo', true],
+    ['design', 'DESIGN', '界面与交互', 'Interface design', true],
     ['protocol', `PROTOCOL-v${version}`, '版本与协议', 'Version and protocol', true],
     ['release', 'RELEASE', '维护与发布', 'Maintain and release', true],
     ['sources', 'SOURCES', '源码导航', 'Source map', true],
@@ -48,7 +52,7 @@ export function documentationFiles(version) {
       key,
       lang,
       title: lang === 'zh' ? zh : en,
-      file: `${inDocs ? 'docs/' : ''}${base}${lang === 'en' ? '.en-US' : ''}.md`,
+      file: `${inDocs ? 'docs/' : ''}${base}${lang === 'en' && key !== 'design' ? '.en-US' : ''}.md`,
     })),
   );
 }
@@ -124,10 +128,13 @@ ${body}</article>`;
 export async function buildDocumentation(root = ROOT) {
   const { version } = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
   const docs = await Promise.all(
-    documentationFiles(version).map(async (doc) => ({
-      ...doc,
-      markdown: await readFile(resolve(root, doc.file), 'utf8'),
-    })),
+    documentationFiles(version).map(async (doc) => {
+      const source = await readFile(resolve(root, doc.file), 'utf8');
+      // DESIGN.md has one bilingual body and a machine-readable token header.
+      const markdown =
+        doc.key === 'design' ? source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '') : source;
+      return { ...doc, markdown };
+    }),
   );
   const byFile = new Map();
   for (const doc of docs) {

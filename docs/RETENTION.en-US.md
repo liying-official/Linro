@@ -2,7 +2,9 @@
 
 [简体中文](RETENTION.md) · [Backup and upgrade](GUIDE.en-US.md#backup-and-upgrade)
 
-Imagine keeping every receipt forever: the drawer gradually fills up. Linro similarly keeps audit logs, daily statistics, and revoked-token records indefinitely by default. The retention script helps you measure that drawer and prepare a small cleanup step. It does not connect to Cloudflare or delete data automatically.
+Linro retains audit records, daily statistics and revoked tokens by default. The retention script estimates storage use and prepares SQL for one bounded batch. It does not connect to Cloudflare or delete rows automatically.
+
+This tool operates on a private SQLite snapshot. It does not manage the Analytics Engine dataset, live monitor samples or Cloudflare logs. A missing analytics table can delay daily archive updates. See [analytics data and privacy](SECURITY.en-US.md#analytics-data).
 
 ## 1. Make a private, consistent snapshot
 

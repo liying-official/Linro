@@ -2,7 +2,7 @@
 
 [简体中文](API.md) · [Setup and usage](GUIDE.en-US.md) · [Security](SECURITY.en-US.md)
 
-An API is the dashboard's set of buttons for programs. A **path** chooses the button, an HTTP **method** chooses read/create/change/delete, and a JSON **body** supplies its fields. This reference describes all **25 admin method/path combinations** in v1.0.2, plus the public visitor flow.
+An API is the dashboard's set of buttons for programs. A **path** chooses the button, an HTTP **method** chooses read/create/change/delete, and a JSON **body** supplies its fields. This reference describes all **26 admin method/path combinations** in v1.0.2, plus the public visitor flow.
 
 Start with authentication and a read-only `/session` call. Then use the endpoint and field tables for your integration. All example domains, email addresses, UUIDs, and records are fictional. Replace IDs with values returned by your own instance; never use documentation examples as credentials.
 
@@ -81,7 +81,7 @@ There is no `Idempotency-Key` implementation. A timed-out POST may already have 
 
 `page` defaults to 1 and is 1–100000; `limit` defaults to 25 and is 1–100. A supplied cursor is at most 512 code units. Cursor mode must not include `page`; page mode must not include `cursor`. An invalid mode/mix returns `invalid_pagination`, and malformed cursor data returns `invalid_cursor`. Treat returned cursors as opaque strings and keep the same filters while continuing. A null `next_cursor` means no further page was found. Lists are not transaction snapshots.
 
-For `/links`, `include_total=true|false` controls an exact count in either mode; its default is true for page mode and false for cursor mode. `/audit` includes `total` only in page mode. `/stats/archive` never includes `total`. Domains/users/tokens/settings return arrays without these paging fields.
+For `/links`, `include_total=true|false` controls an exact count in either mode; its default is true for page mode and false for cursor mode. `/audit` includes `total` only in page mode. `/stats/archive` never includes `total`. Domains, users, tokens and settings return arrays without these paging fields.
 
 ### 1.5 Three different health checks
 
@@ -235,6 +235,7 @@ All results below describe the inner `data`, without repeating `{ "ok": true, "d
 | `PATCH /domains/{id}` | `domains:write` | Scope is not token-grantable |
 | `DELETE /domains/{id}` | `domains:write` | Scope is not token-grantable |
 | `GET /stats` | `analytics:read` | No |
+| `GET /stats/live` | `analytics:read` | No |
 | `GET /stats/archive` | `analytics:read` | No |
 | `GET /users` | `users:write` | Yes |
 | `POST /users` | `users:write` | Yes |
@@ -480,9 +481,20 @@ A successful dashboard view contains `available:true`, `sampled:true`, `timezone
 
 `clicks` counts sampled weighted successful business GETs, not unique people. Final redirects and final text count; HEAD and intermediate pages do not. Browser-reported timezone remains untrusted even when included in statistics.
 
-Full view runs eight queries in pairs, at most two at once, under one ten-second deadline. Completed results are cached for 15 seconds within an instance, capped at 16 selections; every caller still passes authentication and selected-ID checks. Provider HTTP/JSON/count failure returns 502 `analytics_query_failed`; deadline returns 504 `analytics_timeout`; caller cancellation can produce 408 `request_aborted` and stop later queries.
+Full view normally runs seven data queries in batches, at most two concurrently, under one ten-second deadline. A table-level diagnostic can trigger an additional `SHOW TABLES` check. Completed results are cached for 15 seconds within an instance, capped at 16 selections; every caller still passes authentication and selected-ID checks. Provider HTTP/JSON/count failure returns 502 `analytics_query_failed`; deadline returns 504 `analytics_timeout`; caller cancellation can produce 408 `request_aborted` and stop later queries.
 
-### 3.15 GET /stats/archive
+### 3.15 GET /stats/live
+
+Requires `analytics:read`. Optional `minutes` is 1–60 (default 15), `limit` is 1–100 (default 50), and `link` selects events recorded for a `hostname/slug`. When Analytics Engine is configured, the response includes `available:true`, `source:"cloudflare_analytics_engine"`, `sampled:true`, `minutes`, `events`, `estimates`, and `viewer_edge`.
+
+- `events` contains up to `limit` recent samples. Each event includes an opaque `id`, its recorded time in milliseconds, hostname, slug, outcome, and available geographic metadata. Missing coordinates are `null`. Events without a usable edge map reference still appear in the feed. The response omits raw visitor IPs. Legacy samples without an original ID receive IDs based on their occurrences within the snapshot.
+- `estimates.total` and `estimates.countries` use `SUM(_sample_interval)` for estimated request totals and country counts. `estimates.pulse.end_second` is the Unix second of the last bucket, and `requests` holds 30 estimated counts in ascending time order. These aggregates cover the full selected range independently of `limit`.
+
+With analytics active, a visible, unpaused monitor normally polls every 20 seconds. A Worker instance can reuse samples and estimates independently for 20 seconds. Changing `limit` can reuse estimates for the same time range and link. Incomplete analytics configuration returns `available:false` and an empty `events` array. An explicit missing-table response, or a valid `SHOW TABLES` result confirming a table-level error, yields empty statistics. The daily rollup waits until the table can be queried before advancing its checkpoint. Rate limiting returns `429` with `Retry-After`. [Analytics Engine SQL](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
+
+The UI starts with 60 minutes and requests up to 100 samples. An unconfigured instance is retried after 60 seconds. `viewer_edge` is derived separately for the current request, can be `null` and is excluded from shared results. Event fields also include `city`, `colo`, `agent` (a browser category), `device`, `event_type` and `status_code`. Times use milliseconds, but multiple events can share the same source second. Use the event ID for identity.
+
+### 3.16 GET /stats/archive
 
 Requires `analytics:read`. Supports page/cursor pagination and the same ID selection rules as `/stats`. It has **no `days` date filter** and no total count.
 
@@ -494,11 +506,11 @@ Page-mode example:
 
 Cursor mode replaces `page` with `next_cursor`. Rows are ordered by descending `date`, then ascending `link_id`. Items are DailyStat objects for links that still exist. The archive contains D1 daily totals already written by rollup, not live country/device/timezone/VPN dimensions. It remains readable after Analytics is disabled and is not an automatic fallback for `/stats`.
 
-### 3.16 GET /users
+### 3.17 GET /users
 
 Requires `users:write` and an interactive session: effectively Owner. Returns User objects ordered by `created_at`, with no pagination and no Access subject. There is no single-user GET route. Owner-owned application tokens cannot call it.
 
-### 3.17 POST /users
+### 3.18 POST /users
 
 Requires interactive Owner.
 
@@ -510,7 +522,7 @@ Accepts only `email`, `display_name`, `role`. Email is required, trimmed/lowerca
 
 Returns **201** with User. Duplicate email is 409 `conflict`; unsupported role is 400 `invalid_role`. It does not send an invitation or create an Access policy. The user must also pass Access.
 
-### 3.18 PATCH /users/{id}
+### 3.19 PATCH /users/{id}
 
 Requires interactive Owner. Accepts current `version`, `display_name`, `role`, `enabled`:
 
@@ -520,11 +532,11 @@ Requires interactive Owner. Accepts current `version`, `display_name`, `role`, `
 
 Returns updated User. Email and Access subject are immutable through this API. Removing/demoting the final enabled Owner returns 409 `last_owner`; stale revision is 409, missing user 404. There is no DELETE route. Disabling a user blocks their later login and token use without deleting their public links.
 
-### 3.19 GET /tokens
+### 3.20 GET /tokens
 
 Any interactive user may list their own tokens. No pagination; includes revoked records, ordered by descending creation time. Fields are the Token list item model above. The `prefix` is display-only; `scopes` is a JSON string. No full token, token hash, other-user identity, or last-used time is returned.
 
-### 3.20 POST /tokens
+### 3.21 POST /tokens
 
 Any interactive user may create a token with scopes their current role can grant:
 
@@ -538,21 +550,21 @@ Only `name`, `scopes`, `expires_at` are allowed. Supply 1–5 scopes from `links
 
 Returns **201** with `id`, full `token`, `name`, `scopes` array, `expires_at`, `shown_once:true`. Save the token immediately in private secret storage. It cannot be recovered from a later list; if lost, revoke and recreate it.
 
-### 3.21 DELETE /tokens/{id}
+### 3.22 DELETE /tokens/{id}
 
 Interactive user, own token only. No body/version. Returns `{"revoked":true}`. Already-revoked, missing, or someone else's tokens all return 404 `not_found`; repeated revocation is not an always-200 operation. A token cannot call this route to revoke itself.
 
-### 3.22 GET /audit
+### 3.23 GET /audit
 
 Requires `audit:read`, available to interactive Admin/Owner roles rather than token scopes. Page mode returns `items`, exact `total`, `page`, `limit`. Cursor mode returns `items`, `limit`, `next_cursor` without a count query. Order is descending `created_at`, then descending `id`.
 
 No server-side user/action/date filters are implemented. Parse each item's `details` JSON string if needed; sensitive fields have already been reduced/redacted.
 
-### 3.23 GET /settings
+### 3.24 GET /settings
 
 Requires `settings:write` and interactive Owner. Returns all Setting objects sorted by key, including possible `analytics_rollup_…` internal records. Do not send the list back as a write body.
 
-### 3.24 PATCH /settings
+### 3.25 PATCH /settings
 
 Requires interactive Owner. The only accepted field is:
 
@@ -562,7 +574,7 @@ Requires interactive Owner. The only accepted field is:
 
 Returns the saved `site_name`. It must be non-whitespace text of 1–80 code units. There is no version; the last write wins. This route cannot change Access, bindings, feature switches, secrets, or Cloudflare resources.
 
-### 3.25 GET /system/health
+### 3.26 GET /system/health
 
 Requires `settings:write`, effectively Owner. It runs D1 `SELECT 1`, then returns:
 
@@ -622,7 +634,7 @@ A GET may show the browser page when effective global collection is active or th
 
 The same-origin form sends `challenge` and `timezone` once each to `/__Linro_browser/{slug}`. With `block_vpn` the `latency` field contains only the opaque Worker-issued receipt (up to 128 characters). The form is limited to 4096 bytes, the challenge to 2200 characters, and the timezone to 64 characters.
 
-The browser upgrades a same-origin GET at `/__Linro_rtt` with the original query and offers `linro-rtt-v3` followed by the signed page challenge as WebSocket subprotocols. The Worker validates the origin and challenge and selects the first protocol. A plain GET returns 426 and the old POST returns 405. Timing begins after the browser sends `ready`, excluding the upgrade. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be strictly below 55 ms. Exactly 55 ms does not qualify. The session expires after 30 seconds or when the page challenge expires, whichever comes first. The last frame is `receipt.<receipt>` and authenticates the outcome for this challenge. Wrong echoes, timeouts and interrupted sessions cannot authorize a link. Measurement itself consumes no quota.
+The browser upgrades a same-origin GET at `/__Linro_rtt` with the original query and offers `linro-rtt-v3` followed by the signed page challenge as WebSocket subprotocols. The Worker validates the origin and challenge and selects the first protocol. A plain GET returns 426 and the old POST returns 405. Timing begins after the browser sends `ready`, excluding the upgrade. The Worker sends five random challenges over one same-origin WebSocket. The browser echoes each one unchanged. After each valid echo the Worker waits 400 ms before starting the next round. It times each round against the TCP or QUIC RTT of that connection. All five must complete and at least one absolute difference must be at most 55 ms. The session expires after 30 seconds or when the page challenge expires, whichever comes first. The last frame is `receipt.<receipt>` and authenticates the outcome for this challenge. Wrong echoes, timeouts and interrupted sessions cannot authorize a link. Measurement itself consumes no quota.
 
 Browser timezone comes from `Intl.DateTimeFormat().resolvedOptions().timeZone`; IP timezone comes from platform metadata. It is an untrusted client signal, not VPN or identity attestation. With VPN blocking, only ASNs classified as `ACCESS_ISP` or `ORGANIZATION` by Radar proceed; a failed RTT check, an unknown timezone or unverifiable data denies access. A pre-challenge denial opens no WebSocket.
 
@@ -831,6 +843,7 @@ The first failed authentication/validation step usually determines the error. Th
 | 415 | `content_type` | Admin JSON versus public form content type |
 | 421 | `wrong_host` | Request URL origin differs from configured admin origin |
 | 429 | `rate_limited` | Respect Retry-After and distinguish confirmed pre-write rejection from uncertain writes |
+| 429 | `analytics_rate_limited` | Wait for the Analytics Engine Retry-After interval |
 | 500 | `internal_error` | Preserve a redacted request ID; investigate server-side failure |
 | 502 | `analytics_query_failed` | Provider HTTP/JSON/count failure |
 | 503 | `access_not_configured`, `access_keys_unavailable` | Access configuration or signing-key availability |

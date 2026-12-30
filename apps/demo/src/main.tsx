@@ -13,6 +13,7 @@ import {
 } from './store.mjs';
 import '../../admin/src/web/styles.css';
 import '../../admin/src/web/tailadmin/theme.css';
+import '../../admin/src/web/interaction.css';
 import './demo.css';
 
 function Demo() {

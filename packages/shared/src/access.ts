@@ -5,7 +5,6 @@ interface KeyCache {
   until: number;
   fetchedAt: number;
   keys: SigningJWK[];
-  pending?: Promise<SigningJWK[]>;
 }
 const caches = new Map<string, KeyCache>();
 export interface AccessClaims {
@@ -50,72 +49,65 @@ async function fetchKeys(
   force: boolean,
 ): Promise<SigningJWK[]> {
   const now = Date.now();
-  let cache = caches.get(issuer);
-  if (cache?.pending) return cache.pending;
+  const cache = caches.get(issuer);
   if (cache && ((!force && cache.until > now) || (force && now - cache.fetchedAt < 30000)))
     return cache.keys;
-  if (!cache) {
-    cache = { until: 0, fetchedAt: 0, keys: [] };
-    caches.set(issuer, cache);
-  }
-  const current = cache;
-  current.pending = (async () => {
-    try {
-      // Issuer is deployment configuration, never taken from the untrusted JWT.
-      // manual works in the target runtime; reject non-2xx rather than following
-      // redirects. Never fetch keys from a redirected, untrusted destination.
-      const result = await fetcher(`${issuer}/cdn-cgi/access/certs`, {
-        signal: AbortSignal.timeout(5000),
-        redirect: 'manual',
-      });
-      if (!result.ok || !result.body) throw new Error();
-      const reader = result.body.getReader();
-      let bytes = 0;
-      let body = '';
-      const decoder = new TextDecoder();
-      try {
-        for (;;) {
-          const p = await reader.read();
-          if (p.done) break;
-          bytes += p.value.length;
-          if (bytes > 65536) {
-            await reader.cancel();
-            throw new Error();
-          }
-          body += decoder.decode(p.value, { stream: true });
-        }
-        body += decoder.decode();
-      } finally {
-        reader.releaseLock();
-      }
-      const data = JSON.parse(body) as { keys?: SigningJWK[] };
-      if (!Array.isArray(data.keys)) throw new Error();
-      const keys = data.keys.filter(
-        (k) =>
-          k &&
-          k.kty === 'RSA' &&
-          (k.use === undefined || k.use === 'sig') &&
-          (k.alg === undefined || k.alg === 'RS256') &&
-          typeof k.kid === 'string' &&
-          typeof k.n === 'string' &&
-          typeof k.e === 'string',
-      );
-      if (!keys.length || keys.length > 10) throw new Error();
-      current.keys = keys;
-      current.until = Date.now() + 5 * 60 * 1000;
-      current.fetchedAt = Date.now();
-      return keys;
-    } catch {
-      return fail(
-        503,
-        'access_keys_unavailable',
-        'Access signing keys are unavailable. Retry later.',
-      );
-    } finally {
-      current.pending = undefined;
+  // Fetch and consume the stream in the caller's request context. Publish
+  // only validated keys so a disconnected reader can't cancel another one.
+  try {
+    // Issuer is deployment configuration, never taken from the untrusted JWT.
+    // manual works in the target runtime; reject non-2xx rather than following
+    // redirects. Never fetch keys from a redirected, untrusted destination.
+    const result = await fetcher(`${issuer}/cdn-cgi/access/certs`, {
+      signal: AbortSignal.timeout(5000),
+      redirect: 'manual',
+    });
+    if (!result.ok || !result.body) {
+      await result.body?.cancel();
+      throw new Error();
     }
-  })();
-  return current.pending;
+    const reader = result.body.getReader();
+    let bytes = 0;
+    let body = '';
+    const decoder = new TextDecoder();
+    try {
+      for (;;) {
+        const p = await reader.read();
+        if (p.done) break;
+        bytes += p.value.length;
+        if (bytes > 65536) {
+          await reader.cancel();
+          throw new Error();
+        }
+        body += decoder.decode(p.value, { stream: true });
+      }
+      body += decoder.decode();
+    } finally {
+      reader.releaseLock();
+    }
+    const data = JSON.parse(body) as { keys?: SigningJWK[] };
+    if (!Array.isArray(data.keys)) throw new Error();
+    const keys = data.keys.filter(
+      (k) =>
+        k &&
+        k.kty === 'RSA' &&
+        (k.use === undefined || k.use === 'sig') &&
+        (k.alg === undefined || k.alg === 'RS256') &&
+        typeof k.kid === 'string' &&
+        typeof k.n === 'string' &&
+        typeof k.e === 'string',
+    );
+    if (!keys.length || keys.length > 10) throw new Error();
+    const fetchedAt = Date.now();
+    caches.set(issuer, { keys, fetchedAt, until: fetchedAt + 5 * 60 * 1000 });
+    return keys;
+  } catch {
+    return fail(
+      503,
+      'access_keys_unavailable',
+      'Access signing keys are unavailable. Retry later.',
+    );
+  }
 }
 /** Restricted RS256 verifier: fixed issuer, fixed audience, remote configured JWKS,
  * signature + exp/iat/nbf/sub checks. It never accepts jku/x5u/jwk from the token.

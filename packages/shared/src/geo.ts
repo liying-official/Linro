@@ -7,6 +7,26 @@ export interface GeoRule {
   target_url: string;
 }
 export const MAX_GEO_RULES = 32;
+
+function coordinate(value: unknown, bound: number): number | null {
+  const number =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim()
+        ? Number(value)
+        : NaN;
+  return Number.isFinite(number) && Math.abs(number) <= bound ? number : null;
+}
+
+export function coordinates(latitude: unknown, longitude: unknown) {
+  const lat = coordinate(latitude, 90);
+  const lon = coordinate(longitude, 180);
+  return lat === null || lon === null ? null : { lat, lon };
+}
+
+export function cloudflareColo(value: unknown): string {
+  return typeof value === 'string' && /^[A-Z]{3}$/i.test(value) ? value.toUpperCase() : '';
+}
 /** Used for both API input and persisted/cache data. Codes are exact, not regexes.
  * Country codes use the Cloudflare/ISO alpha-2 form; XX/T1 never select a rule. */
 export function geoRules(value: unknown): GeoRule[] {

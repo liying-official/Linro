@@ -4,6 +4,7 @@ import {fixture,send,challenge,submit,current,count,patch} from './browser-fixtu
 import {call,createLink} from './harness.mjs';
 import {parseCSV,exportCSV} from '../.build/apps/admin/src/web/csv.js';
 import {BROWSER_JS} from '../.build/apps/redirect/src/browser-page.js';
+import {RTT_TOLERANCE_MS} from '../.build/packages/shared/src/vpn-latency.js';
 import { scriptHarness } from './browser-script-harness.mjs';
 import { readWebSource } from './web-source.mjs';
 const ts=createRequire(import.meta.url)('typescript');
@@ -53,9 +54,10 @@ for(const outcome of ['timezone','Intl unavailable'])test(`public JavaScript rep
 test('GUI warnings, bilingual labels, submission and stats use distinct browser/IP sources',()=>{
  const p=new URL('../apps/admin/src/web/VPNStats.tsx',import.meta.url),source=ts.createSourceFile(p.pathname,readFileSync(p,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  const stmt=source.statements.find(n=>ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>d.name.getText(source)==='vpnLabels'));
- const js=ts.transpileModule(stmt.getText(source),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const exports={};new Function('exports',js)(exports);
+ const js=ts.transpileModule(stmt.getText(source),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;const exports={};new Function('exports','RTT_TOLERANCE_MS',js)(exports,RTT_TOLERANCE_MS);
  const {vpnLabels}=exports;assert.deepEqual(Object.keys(vpnLabels['zh-CN']).sort(),Object.keys(vpnLabels.en).sort());
  assert.match(vpnLabels['zh-CN'].hint,/无法保证拦截全部 VPN 用户，并且会存在错误拦截/);assert.match(vpnLabels.en.hint,/cannot block all VPNs.*incorrectly block/);
+ assert.match(vpnLabels['zh-CN'].hint,/小于或等于 55 ms/);assert.match(vpnLabels.en.hint,/at most 55 ms/);
  const app=readWebSource();assert.match(app,/block_vpn: values.get\('block_vpn'\) === 'on'/);assert.match(app,/<VPNStats locale=\{s.locale\} data=\{s.analytics\}/);assert.match(app,/ip_timezones/);
  const options=readFileSync(new URL('../apps/admin/src/web/LinkOptions.tsx',import.meta.url),'utf8');assert.match(options,/defaultChecked=\{!!link\?\.block_vpn\}/);assert.match(options,/vpnLabels\[locale\].hint/);
 });

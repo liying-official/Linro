@@ -5,6 +5,8 @@ export function requestedPage(hash: string): Page | null {
   return isPage(name) ? name : null;
 }
 const pageScope: Partial<Record<Page, string>> = {
+  analytics: 'analytics:read',
+  monitor: 'analytics:read',
   users: 'users:write',
   settings: 'settings:write',
   audit: 'audit:read',
@@ -29,7 +31,7 @@ export function pageTransition(
   setHash: boolean,
 ) {
   const page = permittedPage(target, scopes);
-  if (setHash) history.replaceState(null, '', '#' + page);
+  if (setHash || page !== target) history.replaceState(null, '', '#' + page);
   return {
     page,
     error: '',

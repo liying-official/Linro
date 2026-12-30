@@ -3,6 +3,8 @@ import type { AppState } from '../models';
 import { UI } from '../i18n-dict';
 import { AnalyticsSelection } from '../AnalyticsSelection';
 import { Empty, TrafficChart } from '../components';
+import { MetricNumber } from '../MetricNumber';
+import { analyticsUnavailableDetail } from '../error-message';
 import { responseLabels } from '../response-ui';
 import { VPNStats } from '../VPNStats';
 import { formatNumber } from '../view-format';
@@ -45,7 +47,7 @@ export function AnalyticsPage({ state: s, onApply, onDays }: Props) {
         <section className="panel">
           <Empty
             title={ui.analytics.unavailableTitle}
-            detail={s.analytics?.reason ?? ui.analytics.unavailableDetail}
+            detail={analyticsUnavailableDetail(s.analytics?.reason, s.locale)}
           />
         </section>
       ) : (
@@ -58,7 +60,7 @@ export function AnalyticsPage({ state: s, onApply, onDays }: Props) {
                 <p>{ui.analytics.trendSubtitle(s.days)}</p>
               </div>
               <strong className="stat-total">
-                {formatNumber(s.analytics.clicks, s.locale)}{' '}
+                <MetricNumber value={s.analytics.clicks} locale={s.locale} />{' '}
                 <small>{ui.analytics.estimatedRequests}</small>
               </strong>
             </div>

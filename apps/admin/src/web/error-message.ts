@@ -26,6 +26,19 @@ const localized: Record<string, [string, string]> = {
   network_error: ['网络连接失败。', 'The network connection failed.'],
   request_timeout: ['请求超时。', 'The request timed out.'],
   rate_limited: ['请求过于频繁。', 'Too many requests.'],
+  analytics_rate_limited: [
+    'Cloudflare Analytics Engine 正在限制查询频率。',
+    'Cloudflare Analytics Engine is rate limiting queries.',
+  ],
+  analytics_query_failed: [
+    '无法查询统计数据，请检查 Analytics Engine 数据集和读取令牌。',
+    'Could not query analytics. Check the Analytics Engine dataset and read token.',
+  ],
+  analytics_timeout: ['统计查询超时。', 'The analytics query timed out.'],
+  analytics_not_configured: [
+    '尚未配置 Analytics Engine 查询。',
+    'Analytics Engine querying is not configured.',
+  ],
   search_too_long: [
     '搜索词过长。转义后的搜索模式最多 50 个 UTF-8 字节。',
     'Search text is too long. The escaped search pattern is limited to 50 UTF-8 bytes.',
@@ -96,6 +109,15 @@ const localized: Record<string, [string, string]> = {
     'Security configuration is missing or invalid. Regenerate both Worker configurations as documented.',
   ],
 };
+export function analyticsUnavailableDetail(reason: string | undefined, locale: Locale): string {
+  if (
+    !reason ||
+    reason === 'Analytics Engine is disabled or the Analytics Read secret is not configured.'
+  )
+    return UI[locale].analytics.unavailableDetail;
+  return reason;
+}
+
 export function errorMessage(error: unknown, locale: Locale): string {
   if (error instanceof CSVError) {
     const labels = {

@@ -22,7 +22,7 @@ for(const scope of ['all','single','multi'])test(`VPN counts and browser/IP dime
   const sql=opts.body;q.push(sql);
   if(ids)for(const id of ids)assert.ok(sql.includes(id));
   const sum=index=>rows.reduce((n,e)=>n+e.doubles[index],0);
-  if(!sql.includes('GROUP BY')){
+  if(sql.includes('GROUP BY date')){
     assert.ok(sql.includes("sumIf(_sample_interval, blob11 = 'unknown_blocked') AS unverifiable_blocks"));
     return Response.json({data:[{clicks:sum(0),suspected_vpn_visits:sum(2),suspected_vpn_successes:rows.reduce((n,e)=>n+e.doubles[0]*e.doubles[2],0),blocked_vpn_visits:sum(3),unknown_timezone_blocks:sum(4),unverifiable_blocks:rows.filter(e=>e.blobs[10]==='unknown_blocked').length,unknown_timezone_successes:sum(5),tor_visits:sum(6)}]});
   }
@@ -31,7 +31,7 @@ for(const scope of ['all','single','multi'])test(`VPN counts and browser/IP dime
   if(match){const counts=new Map();for(const e of chosen){const v=e.blobs[Number(match[1])-1];counts.set(v,(counts.get(v)||0)+1);}return Response.json({data:[...counts].map(([v,clicks])=>({[match[2]]:v,clicks}))});}
   return Response.json({data:[]});
  };
- const r=await stats(f.env,7,ids);assert.equal(q.length,8);
+ const r=await stats(f.env,7,ids);assert.equal(q.length,7);
  assert.equal(r.clicks,scope==='all'?4:scope==='single'?2:3);
  assert.equal(r.suspected_vpn_visits,scope==='single'?3:4);assert.equal(r.suspected_vpn_successes,scope==='single'?1:2);
  assert.equal(r.blocked_vpn_visits,2);assert.equal(r.unknown_timezone_blocks,1);assert.equal(r.tor_visits,scope==='single'?1:2);
@@ -44,7 +44,7 @@ for(const scope of ['all','single','multi'])test(`VPN counts and browser/IP dime
 test('legacy events never substitute IP timezone for browser timezone or invent VPN history',async t=>{
  const f=await fixture(t);Object.assign(f.env,{ANALYTICS_DATASET:'fixture_clicks',CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),ANALYTICS_API_TOKEN:newTestSecret()});
  const old=fetch;t.after(()=>globalThis.fetch=old);
- globalThis.fetch=async(_url,opts)=>Response.json({data:opts.body.includes('blob9')?[{timezone:'',clicks:12}]:opts.body.includes('blob6')?[{timezone:'Asia/Tokyo',clicks:12}]:!opts.body.includes('GROUP BY')?[{clicks:12}]:[]});
+ globalThis.fetch=async(_url,opts)=>Response.json({data:opts.body.includes('blob9')?[{timezone:'',clicks:12}]:opts.body.includes('blob6')?[{timezone:'Asia/Tokyo',clicks:12}]:opts.body.includes('GROUP BY date')?[{clicks:12}]:[]});
  const r=await stats(f.env,1,null);assert.deepEqual(r.timezones,[{timezone:'none',clicks:12}]);assert.deepEqual(r.ip_timezones,[{timezone:'Asia/Tokyo',clicks:12}]);
  assert.equal(r.suspected_vpn_visits,0);assert.equal(r.unknown_timezone_successes,0);assert.equal(r.tor_visits,0);
 });
@@ -56,6 +56,6 @@ test('daily archive excludes terminal denial events in its query and stores only
 });
 for(const bad of [-1,'oops',Infinity])test(`invalid VPN aggregate ${bad} fails instead of false zero`,async t=>{
  const f=await fixture(t);Object.assign(f.env,{ANALYTICS_DATASET:'fixture_clicks',CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),ANALYTICS_API_TOKEN:newTestSecret()});
- const old=fetch;t.after(()=>globalThis.fetch=old);globalThis.fetch=async(_u,o)=>Response.json({data:!o.body.includes('GROUP BY')?[{clicks:1,suspected_vpn_visits:String(bad)}]:[]});
+ const old=fetch;t.after(()=>globalThis.fetch=old);globalThis.fetch=async(_u,o)=>Response.json({data:o.body.includes('GROUP BY date')?[{clicks:1,suspected_vpn_visits:String(bad)}]:[]});
  await assert.rejects(stats(f.env,7,null),/Invalid analytics counts/);
 });

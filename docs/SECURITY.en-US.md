@@ -26,6 +26,16 @@ Browser timezone is self-reported and can be changed by the visitor. IP timezone
 
 Challenges and proofs last at most 120 seconds and are bound to the link rules, host, query, and network context. The final response clears the proof cookie. There is no server-side single-consumption table, so the valid context must not be described as absolutely replay-proof. Turning off global timezone collection does not turn off `block_vpn` on an individual link.
 
+<a id="analytics-data"></a>
+
+## Analytics data and privacy
+
+Optional Analytics Engine events can include the link ID, hostname, slug, country, city, coordinates and validity marker, edge code, referring host, browser family, device class, timezones, response mode, outcome, status code and a random event ID. These events omit raw visitor IPs, full User-Agent strings, cookies, credentials, destination URLs and text bodies.
+
+Treat approximate location together with the time, hostname and slug as potentially identifying. Limit `analytics:read` to people and applications that need it. `viewer_edge` describes the current viewer’s request separately from visit samples. Event IDs distinguish records, not people.
+
+The built-in feed omits raw visitor IPs. A custom same-origin feed can supply other fields. Masking an IP for display does not remove it from the payload. The [D1 retention tool](RETENTION.en-US.md) cannot clear Analytics Engine data or platform logs.
+
 ## Database, cache, and counters
 
 D1 decides whether a request is authorized now. KV stores an allowlist of ordinary routing fields; it does not store password verifiers, text bodies, counters, or root secrets. Every cache hit still needs a D1 guard. If D1 fails, an old cache entry cannot grant access.

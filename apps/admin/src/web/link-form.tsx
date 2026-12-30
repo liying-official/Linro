@@ -1,7 +1,10 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { UI } from './i18n-dict';
 import type { Locale } from './i18n';
-import { Field } from './components';
+import { Field, Icon } from './components';
+import { handleDialogKey } from './dialog-focus';
+import { kvCacheError } from './form-requests';
 import {
   DEFAULT_REDIRECT_CACHE_TTL_SECONDS,
   MAX_TARGET_URL_CHARS,
@@ -11,6 +14,137 @@ import { LinkOptions } from './LinkOptions';
 import { responseLabels } from './response-ui';
 import { localDateTime } from './view-format';
 import type { DomainOption, LinkRow, SessionData } from './models';
+
+const ExpiryCalendar = React.lazy(() =>
+  import('./expiry-calendar').catch(() => ({
+    default: ({ locale }: { locale: Locale }) => (
+      <p role="alert">
+        {locale === 'zh-CN'
+          ? '无法加载日历。请直接输入到期时间。'
+          : 'Calendar unavailable. Enter the expiration time directly.'}
+      </p>
+    ),
+  })),
+);
+
+function ExpiryField({
+  locale,
+  pending,
+  value,
+}: {
+  locale: Locale;
+  pending: boolean;
+  value: string;
+}) {
+  const ui = UI[locale];
+  const choose = locale === 'zh-CN' ? '选择到期日期' : 'Choose expiration date';
+  const id = React.useId();
+  const input = React.useRef<HTMLInputElement>(null);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  // null closes the picker; an empty string opens it without a selected date.
+  const [initial, setInitial] = React.useState<string | null>(null);
+  const close = () => {
+    // Close while still mounted so the browser can restore focus to the trigger.
+    dialog.current?.close();
+    setInitial(null);
+  };
+  React.useLayoutEffect(() => {
+    if (pending) {
+      setInitial(null);
+      return;
+    }
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
+  }, [initial, pending]);
+
+  return (
+    <div className="field expiry-field">
+      <label htmlFor={id}>{ui.modals.fieldExpires}</label>
+      <div className="expiry-control">
+        <input
+          ref={input}
+          id={id}
+          aria-describedby={id + '-hint'}
+          type="datetime-local"
+          name="expires_at"
+          step={1}
+          defaultValue={value}
+          readOnly={pending}
+        />
+        <button
+          className="icon-button expiry-trigger"
+          type="button"
+          aria-label={choose}
+          title={choose}
+          aria-haspopup="dialog"
+          aria-expanded={initial !== null}
+          disabled={pending}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setInitial(input.current!.value);
+          }}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2" />
+          </svg>
+        </button>
+      </div>
+      <small id={id + '-hint'}>{ui.modals.fieldExpiresHint}</small>
+      {/* Keep the draft time control outside the link form and its validation. */}
+      {initial !== null &&
+        !pending &&
+        createPortal(
+          <dialog
+            ref={dialog}
+            className="expiry-calendar"
+            aria-labelledby={id + '-title'}
+            onCancel={close}
+            onKeyDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) close();
+            }}
+          >
+            <div className="expiry-panel" onKeyDown={(event) => handleDialogKey(event, close)}>
+              <div className="expiry-heading">
+                <strong id={id + '-title'}>{ui.modals.fieldExpires}</strong>
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={close}
+                  aria-label={ui.common.close}
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
+              <React.Suspense fallback={<p role="status">{ui.common.loading}</p>}>
+                <ExpiryCalendar
+                  locale={locale}
+                  initial={initial}
+                  onApply={(dateTime) => {
+                    input.current!.value = dateTime;
+                    close();
+                  }}
+                />
+              </React.Suspense>
+            </div>
+          </dialog>,
+          document.body,
+        )}
+    </div>
+  );
+}
 
 interface Props {
   locale: Locale;
@@ -39,8 +173,23 @@ export function LinkForm({
   footer,
 }: Props) {
   const ui = UI[locale];
+  const cacheInput = React.useRef<HTMLInputElement>(null);
+  const cacheErrorId = React.useId();
+  const [cacheError, setCacheError] = React.useState('');
+  const submit: React.FormEventHandler<HTMLFormElement> = (event) => {
+    const input = cacheInput.current;
+    const error = input?.value ? kvCacheError(input.valueAsNumber, locale) : '';
+    if (input && error) {
+      event.preventDefault();
+      setCacheError(error);
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'center' });
+      return;
+    }
+    onSubmit(event);
+  };
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={submit}>
       <div className="form-grid">
         <Field label={responseLabels[locale].mode} wide>
           <select
@@ -84,6 +233,9 @@ export function LinkForm({
             }}
             required
           >
+            {row && !domains.some((domain) => domain.id === row.domain_id) && (
+              <option value={row.domain_id}>{row.hostname}</option>
+            )}
             {domains.map((domain) => (
               <option key={domain.id} value={domain.id}>
                 {domain.hostname}
@@ -142,13 +294,7 @@ export function LinkForm({
             </select>
           </Field>
         )}
-        <Field label={ui.modals.fieldExpires} hint={ui.modals.fieldExpiresHint}>
-          <input
-            type="datetime-local"
-            name="expires_at"
-            defaultValue={localDateTime(row?.expires_at)}
-          />
-        </Field>
+        <ExpiryField locale={locale} pending={pending} value={localDateTime(row?.expires_at)} />
         {responseMode === 'redirect' && (
           <Field label={ui.modals.fieldCache} hint={ui.modals.fieldCacheHint}>
             <input
@@ -172,6 +318,10 @@ export function LinkForm({
         >
           <input
             name="kv_cache_ttl"
+            ref={cacheInput}
+            aria-invalid={cacheError ? true : undefined}
+            aria-describedby={cacheError ? cacheErrorId : undefined}
+            onInput={() => setCacheError('')}
             type="number"
             min="0"
             max="86400"
@@ -179,6 +329,11 @@ export function LinkForm({
             defaultValue={row?.kv_cache_ttl ?? ''}
             placeholder={locale === 'zh-CN' ? '继承全局' : 'Inherit global'}
           />
+          {cacheError && (
+            <span className="field-error" id={cacheErrorId} role="alert">
+              {cacheError}
+            </span>
+          )}
         </Field>
         <label className="checkbox-field">
           <input type="checkbox" name="enabled" defaultChecked={row ? !!row.enabled : true} />

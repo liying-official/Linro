@@ -6,13 +6,12 @@ import {
   RTT_GAP_MS,
   RTT_PROTOCOL,
   RTT_ROUNDS,
+  RTT_TOLERANCE_MS,
   RTT_TIMEOUT_MS,
   createLatencyReceipt,
   edgeRtt,
 } from '../../../packages/shared/src/vpn-latency.js';
 import { isSameOriginUnlock } from './unlock-origin.js';
-
-const RTT_TOLERANCE_MS = 55;
 
 interface WorkerSocket extends WebSocket {
   accept(): void;
@@ -74,7 +73,7 @@ export function measureSocket(
     expected = null;
     const elapsed = receivedAt - sentAt;
     if (!Number.isFinite(elapsed) || elapsed < 0) return close(1011);
-    if (reference !== null && Math.abs(elapsed - reference) < RTT_TOLERANCE_MS) matched = true;
+    if (reference !== null && Math.abs(elapsed - reference) <= RTT_TOLERANCE_MS) matched = true;
     if (++rounds < RTT_ROUNDS) {
       next = setTimeout(sendRound, RTT_GAP_MS);
       return;

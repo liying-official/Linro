@@ -1,5 +1,6 @@
 // Test entry for native D1. Both routes use the production Workers and bindings.
 import admin from '../../apps/admin/src/worker/index.js';
+import { rollup } from '../../apps/admin/src/worker/analytics-rollup.js';
 import redirect from '../../apps/redirect/src/index.js';
 import type { Database, D1Statement, Env } from '../../packages/shared/src/platform.js';
 
@@ -52,6 +53,16 @@ export default {
         ...env,
         REDIRECT_LIMITER: { limit: async () => ({ success: true }) },
       });
+    }
+    if (new URL(request.url).pathname === '/__test__/rollup') {
+      await rollup({
+        ...env,
+        ANALYTICS_ENABLED: 'true',
+        ANALYTICS_DATASET: 'fixture_clicks',
+        CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32),
+        ANALYTICS_API_TOKEN: 'local-fixture',
+      });
+      return new Response(null, { status: 204 });
     }
     if (!request.headers.has('x-fixture-d1')) return admin.fetch(request, env);
     const queries: QueryMeasure[] = [];

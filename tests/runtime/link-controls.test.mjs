@@ -51,7 +51,7 @@ test('workerd KV budget: a plain link fills once and a new quota policy bypasses
     await response.arrayBuffer();
   }
   const before=await (await mf.dispatchFetch('https://go.example.com/__test__/kv-metrics',{redirect:'manual'})).json();
-  assert.equal(before.get,2);assert.equal(before.put,1);assert.equal(before.delete,0);
+  assert.equal(before.get,1);assert.equal(before.put,1);assert.equal(before.delete,0);
   await db.prepare('UPDATE links SET max_redirects=1 WHERE id=?').bind(id).run();
   assert.equal((await mf.dispatchFetch('https://go.example.com/docs',{redirect:'manual'})).status,301);
   assert.equal((await mf.dispatchFetch('https://go.example.com/docs',{redirect:'manual'})).status,403);
@@ -83,6 +83,8 @@ test('workerd measures direct, cold, remote-hit, isolate-hit and negative routes
     }
     if (cached) {
       await measure('cold KV','route-',301,2,1,1);
+      await measure('after successful fill','route-',301,1,0,0);
+      assert.equal((await mf.dispatchFetch('https://go.example.com/__test__/fresh-binding', {redirect:'manual'})).status, 204);
       await measure('remote KV hit','route-',301,2,1,0);
       await measure('isolate KV hit','route-',301,1,0,0);
       await measure('negative with KV','missing-',404,1,0,0);
@@ -177,8 +179,7 @@ test('workerd accepts Chromium-shaped Origin:null + same-origin form POST withou
 });
 test('workerd rejects cross-site, absent evidence and contradictory foreign Origin without cookie or quota', {timeout:60000}, async t=>{
   const {mf,db}=await fixture(t,true);const v=await verifier(mf);await seed(db,{hash:v.hash,cap:2});
-  // Native-expressible policy cases only; empty headers have a dedicated
-  // transport canary and remain in the Node-only policy matrix.
+  // dispatchFetch omits an empty Origin. The Node matrix covers explicit empties.
   for (const [name,headers] of deniedOrigins) {
     const r=await mf.dispatchFetch('https://go.example.com/__Linro_unlock/docs',{redirect:'manual',method:'POST',headers:{...headers,'accept-language':'en','content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password}).toString()});
     assert.equal(r.status,403,name);assert.equal(r.headers.get('location'),null,name);assert.equal(r.headers.get('set-cookie'),null,name);

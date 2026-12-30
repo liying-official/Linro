@@ -41,7 +41,7 @@ function applyPending(db) {
 
 test('a database with only 0001/0002 requires all later migrations in order', t => {
   const db = seed(t);
-  const expected = ['0003_text_responses.sql', '0004_browser_checks.sql', '0005_link_kv_cache.sql', '0006_destination_hosts_and_archive.sql'];
+  const expected = ['0003_text_responses.sql', '0004_browser_checks.sql', '0005_link_kv_cache.sql', '0006_destination_hosts_and_archive.sql', '0007_link_edit_version.sql'];
   assert.deepEqual(pending(db), expected);
   const before = {};
   for (const name of ['users','domains','links','api_tokens','audit_logs','settings']) before[name] = asObjects(db.prepare('SELECT * FROM ' + name).all());

@@ -2,7 +2,7 @@
 
 **Your own short links, on your own domains, with a Chinese and English dashboard.**
 
-Current release: **v1.0.2** · [简体中文](README.md)
+**v1.0.2** · [简体中文](README.md) · [Release highlights](docs/CHANGELOG.en-US.md) · [Online handbook](https://liying-official.github.io/Linro/?lang=en) · [Static demo](https://liying-official.github.io/Linro/demo/)
 
 A short link is a small signpost: `https://go.example.com/welcome` points visitors to a longer address. Linro lets you create that signpost, change its destination, and decide who can use it. It runs in your Cloudflare account; you do not maintain a traditional server.
 
@@ -14,8 +14,10 @@ A short link is a small signpost: `https://go.example.com/welcome` points visito
 - Create readable short codes, or let Linro generate one.
 - Redirect visitors with 301, 302, 307, or 308; alternatively, show a small plain-text message.
 - Add a password, an expiry time, an enable/disable switch, or a limit on authorized requests.
-- Choose different destinations by country or continent.
+- Choose destinations by country or continent, reorder rules by keyboard or touch, and set expiry in the date picker.
 - Import and export JSON/CSV, manage team roles, and review changes in an audit log.
+- Review traffic estimates and sampled events in Live Monitor. Locate mapped visits on a globe or enter a local preview when analytics is off.
+
 - Add optional Analytics Engine statistics, KV route caching, and browser checks when you need them.
 
 The dashboard is a **shared team workspace**. A Viewer can read the team's destinations and plain-text content. A password on a public short link does not hide its content from authorized dashboard members. See [security boundaries](docs/SECURITY.en-US.md).
@@ -43,8 +45,6 @@ For production, you also need a Cloudflare account, domains you control, a D1 da
 
 ## How the pieces fit together
 
-Think of Linro as a small office:
-
 | Piece | Its job |
 | --- | --- |
 | **Admin Worker** | The staff desk: dashboard, users, settings, and API |
@@ -59,7 +59,7 @@ KV and Analytics Engine are optional. Public examples start with analytics, glob
 | Document | What you will learn |
 | --- | --- |
 | [User and deployment guide](docs/GUIDE.en-US.md) | Install, create links, manage a team, configure features, and troubleshoot |
-| [API reference](docs/API.en-US.md) | Authentication, all 25 admin routes, fields, examples, and errors |
+| [API reference](docs/API.en-US.md) | Authentication, all 26 admin method/path combinations, fields, examples, and errors |
 | [Demo](docs/DEMO.en-US.md) | Try the interface with fictional data |
 | [Security](docs/SECURITY.en-US.md) | What protection does, what it does not do, and how to report a problem |
 | [Retention](docs/RETENTION.en-US.md) | Inspect database growth and review bounded cleanup statements |
@@ -75,4 +75,4 @@ Bug reports and pull requests are welcome. Include the version, what you expecte
 
 ## License
 
-Linro uses [AGPL-3.0-only](LICENSE). See the MIT notices for [TailAdmin](LICENSES/TailAdmin-MIT.txt) and [Recharts](LICENSES/Recharts-MIT.txt), and [NOTICE](NOTICE) for attribution. Read [Licensing and Corresponding Source](docs/LICENSING.en-US.md) before publishing a modified deployment.
+Linro uses [AGPL-3.0-only](LICENSE). See the notices for [TailAdmin](LICENSES/TailAdmin-MIT.txt), [Recharts](LICENSES/Recharts-MIT.txt), [Globe.gl](LICENSES/GlobeGL-MIT.txt) and [browser dependency licenses and notices](docs/licenses/UI-Notices.txt), and [NOTICE](NOTICE) for attribution. See the [Linro design guide](docs/DESIGN.md) for interaction details. Read [Licensing and Corresponding Source](docs/LICENSING.en-US.md) before publishing a modified deployment.

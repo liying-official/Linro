@@ -31,10 +31,26 @@ test('dashboard uses one read, validates scope before cache hits and separates c
   assert.equal(upstream.mock.callCount(),4);
   assert.equal((await call(env,'/stats?view=unexpected')).status,400);
   await stats(env,7,[a.id,b.id],'full');
-  assert.equal(upstream.mock.callCount(),12);
+  assert.equal(upstream.mock.callCount(),11);
   env.DB.sqlite.prepare('DELETE FROM links WHERE id=?').run(b.id);
   assert.equal((await call(env,`/stats?view=dashboard&link_ids=${a.id},${b.id}`)).status,404);
-  assert.equal(upstream.mock.callCount(),12);
+  assert.equal(upstream.mock.callCount(),11);
+});
+
+test('daily totals preserve blocked-only days without adding them to the success timeline', async t => {
+  const {env} = await environment(t);
+  const upstream = t.mock.method(globalThis,'fetch',async (_, {body}) => Response.json({
+    data: body.includes('GROUP BY date') ? [
+      {date:'2026-11-17',clicks:0,blocked_vpn_visits:'4'},
+      {date:'2026-11-18',clicks:2,blocked_vpn_visits:3},
+      {date:'2026-11-19',clicks:5,blocked_vpn_visits:0},
+    ] : [],
+  }));
+  const data = await stats(env, 7, null);
+  assert.equal(upstream.mock.callCount(), 7);
+  assert.equal(data.clicks, 7);
+  assert.equal(data.blocked_vpn_visits, 7);
+  assert.deepEqual(data.timeline,[{date:'2026-11-18',clicks:2},{date:'2026-11-19',clicks:5}]);
 });
 
 test('all outstanding analytics queries share a deadline and a caller cancellation stops further pairs',async t => {

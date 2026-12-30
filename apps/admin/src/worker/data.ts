@@ -49,9 +49,11 @@ export async function current<T extends { version: number }>(
   table: 'links' | 'domains' | 'users',
   id: string,
   version?: unknown,
+  authorize?: (row: T) => void,
 ): Promise<T> {
   const row = await db.prepare(`SELECT * FROM ${table} WHERE id=?`).bind(id).first<T>();
   if (!row) fail(404, 'not_found', 'Resource not found.');
+  authorize?.(row);
   if (
     version !== undefined &&
     row.version !== integer(version, 'version', 1, Number.MAX_SAFE_INTEGER)

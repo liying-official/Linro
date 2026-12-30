@@ -19,7 +19,7 @@ This documentation describes the packaged **Linro v1.0.2** source. A website's c
 | Passwords, browser checks, and route caching | `apps/redirect/src/`, `packages/shared/src/link-password.ts`, `browser-check.ts`, `radar-asn.ts`, `vpn-latency.ts`, `redirect-cache.ts` |
 | Dashboard, import/export, language strings | `apps/admin/src/web/` |
 | Static practice demo | `apps/demo/` and generated `docs/demo/` |
-| Database schema and upgrades | All six files in `migrations/`, from `0001_initial.sql` through `0006_destination_hosts_and_archive.sql` |
+| Database schema and upgrades | All seven files in `migrations/`, from `0001_initial.sql` through `0007_link_edit_version.sql` |
 | Offline documentation and source packaging | `scripts/build-docs.mjs`, `scripts/package-source.mjs` |
 | Verification | `tests/`, `scripts/runtime-toolchain.mjs`, `scripts/check-deployment.mjs` |
 
@@ -46,6 +46,18 @@ These links explain the platform. Linro's source determines which platform featu
 
 These references do not certify that a particular account, DNS record, secret, or deployment works. Use the [guide's verification steps](GUIDE.en-US.md) for the instance you operate.
 
+## Interface and packaging
+
+See [release highlights](CHANGELOG.en-US.md) and [interface design](DESIGN.md). Live Monitor uses `apps/admin/src/web/pages/MonitorPage.tsx` and `apps/admin/src/web/monitor/`. The demo simulator is in `apps/demo/src/store.mjs`. `scripts/build-ui-notices.mjs` reads the locked packages and Vite output to prepare [browser dependency notices](./licenses/UI-Notices.txt).
+
+## Live monitor map data
+
+`packages/shared/data/cloudflare-colos.json` records edge codes and city labels checked on 2026-12-10 against Cloudflare Status's geographic components. A code gets a map position when it matches a single IATA airport in the same country or territory and the airport is listed as open. The airport coordinates serve as approximate map reference points. [Cloudflare Status Components API](https://www.cloudflarestatus.com/api/v2/components.json) · [OurAirports coordinates snapshot](https://github.com/davidmegginson/ourairports-data/blob/c1720553ddbf2cb743b1ddc01b5092f9a0e59a79/airports.csv) · [OurAirports public domain terms](https://ourairports.com/data/)
+
+Cloudflare provides mainland China service through its separately subscribed China Network. The bundled map omits mainland China and codes without a verified airport match. Preview and the static demo share the bundled map. Actual visits still retain their colo in statistics and in the feed. [Cloudflare China Network](https://developers.cloudflare.com/china-network/)
+
+The day and night images come from `example/img/earth-day.jpg` and `example/img/earth-night.jpg` in the locked `three-globe@2.45.7` package. The build serves fingerprinted local copies. Compare the [upstream day/night example](https://github.com/vasturiano/three-globe/blob/master/example/day-night-cycle/index.html). Package provenance alone does not establish original imagery authorship or separate public-domain status. `monitor-preview-origins.json` supplies fictional visits, not actual visitor locations or routing decisions.
+
 ## License sources
 
-The authoritative project license is [LICENSE](./licenses/LICENSE.txt). Attribution and fixed upstream references are in [NOTICE](./licenses/NOTICE.txt). See the MIT notices for [TailAdmin](./licenses/TailAdmin-MIT.txt) and [Recharts](./licenses/Recharts-MIT.txt). The beginner explanation in [Licensing](LICENSING.en-US.md) does not replace those texts.
+The authoritative project license is [LICENSE](./licenses/LICENSE.txt). Attribution and fixed upstream references are in [NOTICE](./licenses/NOTICE.txt). See the MIT notices for [TailAdmin](./licenses/TailAdmin-MIT.txt), [Recharts](./licenses/Recharts-MIT.txt), and [Globe.gl](./licenses/GlobeGL-MIT.txt). The beginner explanation in [Licensing](LICENSING.en-US.md) does not replace those texts.

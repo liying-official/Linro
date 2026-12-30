@@ -2,7 +2,7 @@
 
 [English](API.en-US.md) · [部署与使用](GUIDE.md) · [权限说明](GUIDE.md#permissions) · [安全边界](SECURITY.md)
 
-API 就是让程序填写和读取表单的入口。如果只是日常管理，用网页即可；写脚本时，先读“共同规则”，再找对应接口。本页按当前源码列出 **25 个管理方法/路径组合**，以及公开短链协议。
+API 就是让程序填写和读取表单的入口。如果只是日常管理，用网页即可；写脚本时，先读“共同规则”，再找对应接口。本页按当前源码列出 **26 个管理方法/路径组合**，以及公开短链协议。
 
 所有域名、邮箱、UUID 和请求 ID 都是示例。凭据从你自己的秘密管理工具读取；本文不提供可用 token 或密码。
 
@@ -343,7 +343,18 @@ full 另外包含：
 {"dimension_sources":{"timezone":"javascript_client_reported","ip_timezone":"cloudflare_ip_geolocation","device":"cloudflare_generated_header","browser_timezone":"javascript_client_reported_untrusted","tor":"cloudflare_request_cf_country_T1","device_header_enabled":false}}
 ```
 
-整组请求 10 秒上游时限，完整视图最多两路并发；成功结果可在同实例复用 15 秒，权限和链接选择仍每次检查。上游结构/计数失败 502 `analytics_query_failed`，超时 504 `analytics_timeout`，调用方取消 408 `request_aborted` 并停止后续查询。
+整组请求 10 秒上游时限，完整视图通常使用 7 条统计查询（特定表级错误可能另查 `SHOW TABLES`），最多两路并发；成功结果可在同实例复用 15 秒，权限和链接选择仍每次检查。上游结构/计数失败 502 `analytics_query_failed`，超时 504 `analytics_timeout`，调用方取消 408 `request_aborted` 并停止后续查询。
+
+### GET /stats/live：访问样本与估算请求量
+
+需 `analytics:read`。可选 `minutes` 为 1–60（默认 15），`limit` 为 1–100（默认 50），`link` 以 `域名/短码` 筛选已记录的事件。启用 Analytics Engine 后，返回 `available:true`、`source:"cloudflare_analytics_engine"`、`sampled:true`、`minutes`、`events`、`estimates` 和 `viewer_edge`。
+
+- `events` 是窗口内最新的访问样本，受 `limit` 限制。事件含不透明的 `id`、时间（毫秒）、域名、短码、访问结果和已有的地理元数据。缺少坐标时经纬度为 `null`。缺少有效边缘定位的事件仍进入访问记录。原始访客 IP 不进入响应。缺少原始 ID 的旧样本会按本次快照中的出现序号补 ID。
+- `estimates.total` 与 `estimates.countries` 按 `SUM(_sample_interval)` 估算记录的请求总量和地区分布。`estimates.pulse` 的 `end_second` 是最后一格的 Unix 秒，`requests` 是按时间升序排列的 30 个估算值。聚合查询覆盖完整筛选窗口，独立于样本的 `limit`。
+
+监控页默认选择 60 分钟，每次最多请求 100 条样本。处于前台、未暂停且统计可用时，通常每 20 秒轮询一次。未配置时重试间隔为 60 秒。实时接口对样本和估算分别缓存，同一 Worker 实例可在 20 秒内复用。调整 `limit` 可以复用同一时间范围和短链筛选的估算。未完成统计配置时返回 `available:false` 和空的 `events`。上游明确报告配置表不存在，或针对表级错误由有效的 `SHOW TABLES` 结果确认缺表时，统计显示空数据，日归档等待该表可查询后再更新进度。限流返回 `429` 和 `Retry-After`。 [Analytics Engine SQL](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
+
+`viewer_edge` 描述当前查看者请求的边缘与地理信息，按请求构造，可为 `null`，不参与共享缓存。`events` 的字段还有 `city`、`colo`、`agent`（浏览器类别）、`device`、`event_type` 和 `status_code`。时间值按毫秒表示，上游秒级时间可能相同，不能用时间戳代替事件 ID。
 
 ### GET /stats/archive：查 D1 每日归档
 
@@ -476,7 +487,7 @@ Accept 只控制成功结果，不改变正文或认证：明确接受 applicati
 
 单链 VPN 检查先于密码页检查 Tor 和 ASN，仅允许 Radar 的 `ACCESS_ISP` 与 `ORGANIZATION`。被提前拒绝时不建立测量连接。
 
-浏览器以相同查询串向 `/__Linro_rtt` 发起同源 WebSocket GET 升级，子协议列表依次为 `linro-rtt-v3`、当前签名挑战。Worker 校验来源与挑战后选定第一个子协议。普通 GET 返回 426，旧 POST 返回 405。浏览器发 `ready` 后开始计时，握手时间不计入样本。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差严格小于 55 ms 才通过；恰好 55 ms 不算通过。 会话最长 30 秒，且受原挑战到期时间限制。完成时末帧 `receipt.<回执>` 携带绑定原挑战的认证结果；错误回包、超时或中断无法取得放行凭据。测量不消耗短链次数。
+浏览器以相同查询串向 `/__Linro_rtt` 发起同源 WebSocket GET 升级，子协议列表依次为 `linro-rtt-v3`、当前签名挑战。Worker 校验来源与挑战后选定第一个子协议。普通 GET 返回 426，旧 POST 返回 405。浏览器发 `ready` 后开始计时，握手时间不计入样本。Worker 在一条同源 WebSocket 上发出 5 轮随机挑战，浏览器逐条原样回传。每次收到正确回包后等待 400 ms 再发下一轮。Worker 计时并与该连接的 TCP 或 QUIC RTT 比较。五轮全部完成且至少一轮的绝对差小于或等于 55 ms 时通过。会话最长 30 秒，且受原挑战到期时间限制。完成时末帧 `receipt.<回执>` 携带绑定原挑战的认证结果；错误回包、超时或中断无法取得放行凭据。测量不消耗短链次数。
 
 内置 JS 使用普通导航继续，避免把密码/浏览器 POST 链式提交到跨站目标。旧式 303 表单仍在，但不能保证无 JS/Cookie 的客户端完成所有流程。保护页提供中文/English 切换。
 
@@ -637,6 +648,7 @@ async function updateSiteName(siteName) {
 | 413/414/415 | `body_too_large, uri_too_long, content_type` | 减小正文/URL，使用正确媒体类型 |
 | 421 | `wrong_host` | 使用正确管理 origin |
 | 429 | `rate_limited` | 读取 Retry-After，避免高频重试 |
+| 429 | `analytics_rate_limited` | 按 Retry-After 等待 Analytics Engine 恢复 |
 | 500 | `internal_error` | 保存 request_id 排查，不输出秘密或原始数据库信息 |
 | 502 | `analytics_query_failed` | 检查 AE 上游结果、权限或数据 |
 | 503 | `access_not_configured, access_keys_unavailable` | 检查 Access 配置或稍后重试公钥服务 |

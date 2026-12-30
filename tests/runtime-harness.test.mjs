@@ -41,7 +41,10 @@ test('D1 body and credential values are not included in unexpected-request diagn
   try{r.assertComplete();assert.fail('must fail');}catch(error){assert.doesNotMatch(String(error),/private-fixture|private-body/);}
 });
 test('D1 runtime loader is pinned, uses only Wrangler resolution and fails on missing or incompatible APIs',()=>{
-  const pkg=JSON.parse(read('package.json'));assert.equal(pkg.devDependencies.wrangler,'4.132.0');
+  const pin = JSON.parse(read('package.json')).devDependencies.wrangler;
+  assert.match(pin, /^\d+\.\d+\.\d+$/);
+  const lock = JSON.parse(read('package-lock.json'));
+  assert.equal(lock.packages['node_modules/wrangler'].version, pin);
   const src=read('scripts/runtime-toolchain.mjs');
   assert.match(src,/createRequire/);assert.match(src,/fromWrangler\('miniflare'\)/);assert.match(src,/convertV4MiniflareOptions/);
   assert.doesNotMatch(src,/\.skip\(|globalThis\.fetch\s*=|createFetchMock/);

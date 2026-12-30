@@ -1,13 +1,22 @@
 import type { Locale } from './i18n';
 
 export type Page =
-  'dashboard' | 'links' | 'domains' | 'analytics' | 'tokens' | 'users' | 'audit' | 'settings';
+  | 'dashboard'
+  | 'links'
+  | 'domains'
+  | 'analytics'
+  | 'monitor'
+  | 'tokens'
+  | 'users'
+  | 'audit'
+  | 'settings';
 
 const pages: Page[] = [
   'dashboard',
   'links',
   'domains',
   'analytics',
+  'monitor',
   'tokens',
   'users',
   'audit',
@@ -153,6 +162,7 @@ export type AnalyticsData = JsonRecord & {
 
 export interface SessionData {
   scopes: string[];
+  analytics_configured?: boolean;
   link_write_scope: string;
   site_name: string;
   source_url?: string;

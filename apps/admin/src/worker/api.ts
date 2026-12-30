@@ -1,7 +1,7 @@
 import type { Context, AdminEnv, Principal } from '../../../../packages/shared/src/platform.js';
 import { fail, integer, json } from '../../../../packages/shared/src/http.js';
 import { requireScope, requireBrowser } from './auth.js';
-import { stats, statsSelection, statsView } from './analytics.js';
+import { liveStats, stats, statsSelection, statsView } from './analytics.js';
 import type { ApiContext } from './api-context.js';
 import { getUsers, createUser, updateUser } from './user-api.js';
 import { getTokens, createToken, revokeToken } from './token-api.js';
@@ -128,6 +128,13 @@ export const routes: readonly Route[] = [
     handler: getStats,
   },
   {
+    name: 'stats.live',
+    method: 'GET',
+    pattern: /^\/stats\/live$/,
+    scope: 'analytics:read',
+    handler: getLiveStats,
+  },
+  {
     name: 'stats.archive',
     method: 'GET',
     pattern: /^\/stats\/archive$/,
@@ -244,4 +251,12 @@ export async function api(
 async function getStats({ env, url, request }: ApiContext): Promise<Response> {
   const days = integer(Number(url.searchParams.get('days') ?? 7), 'days', 1, 90);
   return json(await stats(env, days, statsSelection(url), statsView(url), request.signal));
+}
+
+async function getLiveStats({ env, url, request }: ApiContext): Promise<Response> {
+  const minutes = integer(Number(url.searchParams.get('minutes') ?? 15), 'minutes', 1, 60);
+  const limit = integer(Number(url.searchParams.get('limit') ?? 50), 'limit', 1, 100);
+  const links = url.searchParams.getAll('link');
+  if (links.length > 1) fail(400, 'invalid_field', 'Supply at most one monitor link.');
+  return json(await liveStats(env, request, minutes, limit, request.signal, links[0] ?? null));
 }

@@ -141,7 +141,7 @@ test('null-owner legacy links need interactive administrators; clients cannot as
   assert.equal((await f.request('editor', '/links/' + own.id, 'PATCH', { version: 1, title: 'No' })).status, 403);
   const token = await f.tokenFor('owner'); assert.equal((await f.request(token, '/links/' + own.id + '?version=1', 'DELETE')).status, 403);
   const newLink = await f.request('editor', '/links', 'POST', { domain_id: f.domain.id, slug: 'spoof', target_url: 'https://example.org/', created_by: f.users.owner.id }); assert.equal(newLink.error.code, 'unknown_field');
-  assert.equal((await f.request('owner', '/links/' + own.id, 'PATCH', { version: 1, title: 'Repair' })).status, 200);
+  assert.equal((await f.request('owner', '/links/' + own.id, 'PATCH', { version: 2, title: 'Repair' })).status, 200);
 });
 for (const method of ['PATCH', 'DELETE', 'bulk']) test(`${method} repeats ownership inside conditional SQL to block a race`, async t => {
   const f = await rolesFixture(t), own = await f.make('editor', 'own'), before = auditCount(f.env);
@@ -155,7 +155,11 @@ for (const method of ['PATCH', 'DELETE', 'bulk']) test(`${method} repeats owners
   const result = method === 'bulk' ? await f.request('editor', '/links/bulk', 'POST', { action: 'delete', items: [{ id: own.id, version: 1 }] }) : await f.request('editor', '/links/' + own.id + (method === 'DELETE' ? '?version=1' : ''), method, method === 'PATCH' ? { version: 1, title: 'Race' } : undefined);
   assert.equal(raced, true);
   if (method === 'bulk') assert.deepEqual(result.data.results, [{ id: own.id, ok: false, conflict: true }]); else assert.equal(result.status, 409);
-  assert.equal((await f.request('owner', '/links/' + own.id)).data.version, 1); assert.equal(auditCount(f.env), before);
+  const transferred = (await f.request('owner', '/links/' + own.id)).data;
+  assert.equal(transferred.version, own.version + 1);
+  assert.equal(transferred.created_by, f.users.other.id);
+  assert.equal(transferred.title, own.title);
+  assert.equal(auditCount(f.env), before);
 });
 test('import ownership is assigned from the authenticated editor, and Viewer still cannot write', async t => {
   const f = await rolesFixture(t);

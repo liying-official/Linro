@@ -153,8 +153,9 @@ export async function putRouteCache(
   env: SharedEnv,
   link: Link,
   ctx?: Context,
-  collectingTimezone = browserCollectionEnabled(env),
+  source: 'admin' | 'redirect' = 'admin',
 ): Promise<void> {
+  const collectingTimezone = source === 'admin' && browserCollectionEnabled(env);
   if (!cacheEligible(env, link, collectingTimezone) || !link.hostname || !env.REDIRECT_CACHE)
     return;
   const kv = env.REDIRECT_CACHE,
@@ -175,6 +176,10 @@ export async function putRouteCache(
     (async () => {
       try {
         await bounded(kv.put(key, value, { expirationTtl: ttl }), 1000);
+        if (source === 'redirect' && state.get(key)?.fingerprint === fingerprint) {
+          const snapshot = entry(value, rule.hostname!, rule.slug, nowSeconds(), ttl);
+          if (snapshot) remember(kv, key, snapshot);
+        }
       } catch {
         cacheFailure('put');
       }
@@ -374,7 +379,7 @@ export async function lookupRedirect(
       if (current && current.target_url === null) return resolved(current, 'hit', local);
       memory!.delete(key);
       const fallback = resolved(current, 'miss');
-      if (fallback.link) await putRouteCache(env, fallback.link, ctx, false);
+      if (fallback.link) await putRouteCache(env, fallback.link, ctx, 'redirect');
       return fallback;
     }
     memory!.delete(key);
@@ -399,6 +404,6 @@ export async function lookupRedirect(
     return resolved(current, 'hit', cached);
   }
   const fallback = resolved(current, 'miss');
-  if (fallback.link && mayFill) await putRouteCache(env, fallback.link, ctx, false);
+  if (fallback.link && mayFill) await putRouteCache(env, fallback.link, ctx, 'redirect');
   return fallback;
 }

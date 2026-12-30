@@ -2,7 +2,9 @@
 
 [English](RETENTION.en-US.md) · [备份与升级](GUIDE.md#backup)
 
-审计、每日统计和已撤销令牌像不断增加的旧收据。Linro 默认保留这些记录，**不会自动按日期删除**。`retention` 工具先帮你数一数有多少旧记录；你决定保留多久，工具不会替你执行云端删除。
+Linro 默认保留旧审计记录、每日统计和已撤销令牌。`retention` 工具可估算容量，或生成单批清理语句。它不会连接 Cloudflare 或自动删除数据。
+
+本工具只处理私有 SQLite 快照中的指定表。Analytics Engine 数据集、实时监控样本和平台日志需要分别管理。统计表尚未创建时，日归档可能暂时停止推进。见[统计数据与隐私](SECURITY.md#analytics-data)。
 
 ## 1. 准备一份私有快照
 

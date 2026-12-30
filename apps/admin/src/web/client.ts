@@ -1,4 +1,5 @@
 import { OBJECT_URL_REVOKE_DELAY_MS } from '../../../../packages/shared/src/limits';
+import { retryAfterMs } from '../../../../packages/shared/src/retry-after';
 import { isLocalHost, readLocalToken } from './admin-session';
 
 export class APIError extends Error {
@@ -11,11 +12,6 @@ export class APIError extends Error {
   ) {
     super(message);
   }
-}
-function retryDelay(value: string | null): number | undefined {
-  if (value === null) return undefined;
-  const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
-  return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
 
 export async function api<T>(
@@ -53,7 +49,7 @@ export async function api<T>(
         response.status,
         result.error?.code ?? 'request_failed',
         result.error?.request_id,
-        retryDelay(response.headers.get('Retry-After')),
+        retryAfterMs(response.headers.get('Retry-After'), 2_147_483_647),
       );
     return result.data as T;
   } catch (error) {
@@ -64,6 +60,25 @@ export async function api<T>(
     throw new APIError('Network connection failed.', 0, 'network_error');
   }
 }
+
+export async function readTrafficSource(path: string, signal: AbortSignal): Promise<unknown> {
+  const url = new URL(path, location.origin);
+  if (url.origin !== location.origin) throw new Error('The traffic source must be same-origin.');
+  const apiPrefix = '/Linro/v1';
+  if (url.pathname.startsWith(apiPrefix + '/')) {
+    return api(url.pathname.slice(apiPrefix.length) + url.search, 'GET', undefined, signal);
+  }
+  const response = await fetch(url, {
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
+  });
+  if (!response.ok) throw new Error('Traffic source request failed.');
+  return response.json();
+}
+
 export function download(name: string, content: string, type: string): void {
   const blob = new Blob([content], { type });
   const href = URL.createObjectURL(blob);

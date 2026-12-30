@@ -254,12 +254,15 @@ test('derived host records follow WHATWG serialization, direct edits and output-
     )
     .run(link.id);
   assert.deepEqual(hosts(), [{ position: -1, hostname: 'edit.ed.example.org' }]);
-  await call(env, '/links/' + link.id, 'PATCH', {
-    version: 1,
+  const current = (await call(env, '/links/' + link.id)).data;
+  assert.equal(current.version, link.version + 1);
+  const changed = await call(env, '/links/' + link.id, 'PATCH', {
+    version: current.version,
     response_mode: 'text',
     text_content: 'message',
     geo_rules: [],
   });
+  assert.equal(changed.status, 200);
   assert.deepEqual(hosts(), []);
   assert.equal(
     (await call(env, '/domains', 'POST', { hostname: 'edit.ed.example.org' })).status,

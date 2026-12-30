@@ -2,6 +2,8 @@ import type React from 'react';
 
 export function handleDialogKey(event: React.KeyboardEvent<HTMLDivElement>, close: () => void) {
   if (event.key === 'Escape') {
+    // Let the document-level drag sensor cancel the sort without closing the editor.
+    if (event.currentTarget.querySelector('.geo-rule[data-dragging]')) return;
     event.preventDefault();
     close();
     return;

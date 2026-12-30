@@ -30,6 +30,14 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
         <path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9" />
       </>
     ),
+    radar: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.5" />
+        <path d="M12 12 18.5 5.5" />
+      </>
+    ),
     key: (
       <>
         <circle cx="8" cy="8" r="5" />
